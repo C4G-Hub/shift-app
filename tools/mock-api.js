@@ -29,6 +29,15 @@
       dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
       start: '08:00', end: '16:00', note: 'Premium (เช้า)', fee: 1000, category: 'Premium', shiftCode: 'P', person: ME, co: [{ n: 'ธนา', s: 'Premium (เช้า)' }], isError: d === 14, status: d === 14 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: [] });
   });
+  // a Premium package on day +9: night off before Premium (500) + Premium morning + afternoon (1,000 each)
+  var PK = 9;
+  [['00:00', '08:00', 'Portable1 (ดึก)', 500, 'CRT', 'P1 N', []], ['08:00', '12:00', 'Premium (เช้า)', 1000, 'Premium', 'Premium (เช้า)', [{ n: 'สมจิตร', s: 'Premium (เช้า)' }]],
+   ['12:00', '16:00', 'Premium (บ่าย)', 1000, 'Premium', 'Premium (บ่าย)', [{ n: 'สมจิตร', s: 'Premium (บ่าย)' }]]].forEach(function (k) {
+    var t = base.getTime() + PK * DAY, dt = new Date(t), h0 = +k[0].split(':')[0], h1 = +k[1].split(':')[0];
+    all.push({ startMs: t + h0 * 36e5, endMs: t + h1 * 36e5, date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
+      dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
+      start: k[0], end: k[1], note: k[2], fee: k[3], category: k[4], shiftCode: k[5], person: ME, co: k[6], isError: false, status: 'ปกติ', reason: [] });
+  });
   all.sort(function (a, b) { return a.startMs - b.startMs; });
   function pd(s) { var p = String(s).split('/'); return new Date(+p[2] > 2500 ? +p[2] - 543 : +p[2], +p[1] - 1, +p[0]).getTime(); }
   var now = Date.now();
@@ -57,6 +66,10 @@
     { id: 'GV1', author: 'มานี', timeMs: now - 40 * 6e4, note: 'ติดธุระด่วน ขอบคุณมากค่ะ', shift: bshift(5, 'Gen ER2 (เช้า)', '08:00', '16:00', 1200, 'CRT'), status: 'open' },
     { id: 'GV2', author: 'ปิติ', timeMs: now - 5 * 36e5, note: '', shift: bshift(6, 'คลินิกพิเศษ EX-OPD3 (เช้า)', '07:30', '12:00', 900, 'General'), status: 'open' },
     { id: 'GV3', author: 'วิชัย', timeMs: now - 26 * 36e5, note: 'ไปต่างจังหวัด', shift: bshift(3, 'Portable3 (บ่าย)', '16:00', '24:00', 1100, 'CRT'), status: 'open' },
+    (function () { var p = [bshift(13, 'Portable3 (ดึก)', '00:00', '08:00', 500, 'CRT'), bshift(13, 'Premium (เช้า)', '08:00', '12:00', 1000, 'Premium'), bshift(13, 'Premium (บ่าย)', '12:00', '16:00', 1000, 'Premium')];
+      p[1].startMs = p[0].endMs; p[1].endMs = p[1].startMs + 4 * 36e5; p[2].startMs = p[1].endMs; p[2].endMs = p[2].startMs + 4 * 36e5;
+      var s0 = Object.assign({}, p[0], { category: 'Premium', note: 'แพ็ค Premium (ดึก + เช้า + บ่าย)', end: '16:00', endMs: p[2].endMs, fee: 2500, parts: p });
+      return { id: 'GV5', author: 'ธนา', timeMs: now - 15 * 6e4, note: 'ขอแลกเป็นยกให้เลย', shift: s0, status: 'open' }; })(),
     { id: 'GV4', author: ME, timeMs: now - 2 * 36e5, note: '', shift: bshift(10, 'Gen IPD1 (On-call)', '16:00', '24:00', 600, 'CRT'), status: 'claimed', claimedBy: 'ชูใจ' }];
   function brief(p) { return { id: p.id, author: p.author, timeMs: p.timeMs, note: p.note, shift: p.shift }; }
   function boardOpen() { return window.__board.filter(function (p) { return p.status === 'open' && p.shift.startMs > Date.now(); }).map(brief); }
@@ -87,6 +100,18 @@
       var t = args[0], sh = function (d, note, st, en, fee) { var dt = new Date(base.getTime() + d * DAY); return { date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
         dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }), note: note, start: st, end: en, fee: fee, category: 'General', shiftCode: note }; };
       var give = { date: t.date, dateKey: t.dateKey, dateLabel: t.dateLabel || t.date, note: t.note, start: t.start, end: t.end, fee: t.fee, category: t.category, shiftCode: t.shiftCode };
+      var pkDay = lk(new Date(base.getTime() + PK * DAY));
+      if (t.dateKey === pkDay && (t.category === 'Premium' || t.start === '00:00')) {   // Premium package: whole-package options only
+        var pk = all.filter(function (r) { return r.dateKey === pkDay; }).map(function (r) { return { date: r.date, dateKey: r.dateKey, dateLabel: r.dateLabel, note: r.note, start: r.start, end: r.end, fee: r.fee, category: r.category, shiftCode: r.shiftCode }; });
+        var prem = pk.filter(function (r) { return r.category === 'Premium'; }), on = sh(12, 'Gen IPD1 (On-call)', '16:00', '24:00', 2400); on.category = 'CRT';
+        var other = [sh(16, 'Portable2 (ดึก)', '00:00', '08:00', 500), sh(16, 'Premium (เช้า)', '08:00', '12:00', 1000), sh(16, 'Premium (บ่าย)', '12:00', '16:00', 1000)];
+        var pc = [
+          { name: 'มานี', swapType: 'pack', swapTypeLabel: 'แลกแพ็ค Premium ↔ แพ็ค Premium', give: pk[0], gives: pk, takes: other, feeGive: 2500, feeTake: 2500 },
+          { name: 'ปิติ', swapType: 'pack', swapTypeLabel: 'แลกแพ็ค Premium ↔ On-call', give: pk[0], gives: pk, takes: [on], feeGive: 2500, feeTake: 2400 },
+          { name: 'วิชัย', swapType: 'oneway', swapTypeLabel: 'ยกทั้งแพ็ค Premium (ให้อีกฝ่ายรับแทน)', give: pk[0], gives: pk, takes: [], feeGive: 2500, feeTake: 0 },
+          { name: 'วิชัย', swapType: 'oneway', variant: 'premiumOnly', swapTypeLabel: 'ยกเฉพาะ Premium เช้า+บ่าย (คุณยังอยู่เวรดึก)', give: prem[0], gives: prem, takes: [], feeGive: 2000, feeTake: 0 }];
+        return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: pc, pack: { shifts: pk, fee: 2500, premiumFee: 2000, hasNight: true } }); }, 700); });
+      }
       var c = [
         { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ประเภทเดียวกัน)', mutualFix: true, hasShiftThatDay: false, give: give, takes: [sh(9, 'เวรดึก', '00:00', '08:00', 1700)], feeGive: t.fee, feeTake: 1700 },
         { name: 'ปิติ', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ช่วงเวลาเดียวกัน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [sh(11, 'CT เวรบ่าย', '16:00', '24:00', 1100)], feeGive: t.fee, feeTake: 1100 },
@@ -115,6 +140,15 @@
     }
     if (fn === 'postGiveaway') {
       var sh0 = args[1], src = all.filter(function (r) { return r.dateKey === sh0.dateKey && r.shiftCode === sh0.shiftCode; })[0];
+      var pday = all.filter(function (r) { return r.dateKey === sh0.dateKey && (r.category === 'Premium' || r.start === '00:00'); });
+      if (pday.some(function (r) { return r.category === 'Premium'; }) && pday.indexOf(src) > -1) {   // package post (whole or Premium only)
+        var parts = args[3] === 'premium' ? pday.filter(function (r) { return r.category === 'Premium'; }) : pday;
+        var sl = function (r) { return { dateKey: r.dateKey, date: r.date, category: r.category, shiftCode: r.shiftCode, note: r.note, start: r.start, end: r.end, startMs: r.startMs, endMs: r.endMs, fee: r.fee }; };
+        var ps = sl(parts[0]); ps.category = 'Premium'; ps.note = parts.length === 3 ? 'แพ็ค Premium (ดึก + เช้า + บ่าย)' : 'Premium เช้า + บ่าย';
+        ps.end = parts[parts.length - 1].end; ps.endMs = parts[parts.length - 1].endMs; ps.fee = parts.reduce(function (t, r) { return t + r.fee; }, 0); ps.parts = parts.map(sl);
+        window.__board.push({ id: 'GV' + Date.now(), author: ME, timeMs: Date.now(), note: String(args[2] || '').slice(0, 120), status: 'open', shift: ps });
+        bv++; return later({ success: true, id: window.__board[window.__board.length - 1].id }, 500);
+      }
       if (window.__board.some(function (p) { return p.author === ME && p.status === 'open' && p.shift.dateKey === sh0.dateKey && p.shift.shiftCode === sh0.shiftCode; }))
         return later({ success: false, duplicate: true, message: 'ประกาศเวรนี้ไว้แล้ว' });
       window.__board.push({ id: 'GV' + Date.now(), author: ME, timeMs: Date.now(), note: String(args[2] || '').slice(0, 120), status: 'open',
