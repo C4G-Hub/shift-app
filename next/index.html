@@ -622,6 +622,17 @@
       .day-item .di-top{align-items:center}
       .day-item .di-note{margin-top:6px}
       .day-item .alert{margin-top:8px}
+      /* ===== โครงแอปแบบตายตัว: เลื่อนเฉพาะเนื้อหา แถบล่างไม่ขยับ =====
+         ทั้งหน้าไม่เลื่อนแล้ว แถบที่อยู่ของเบราว์เซอร์ (Safari ด้านล่าง / Chrome ด้านบน) จึงไม่ยืดหดตาม และไม่ดันแถบเมนูขึ้นลง */
+      html,body{height:100%}
+      body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
+      #app{position:fixed;inset:0;flex-direction:column;overflow:hidden}
+      .net-bar,.appbar{position:relative;top:auto;flex:none}
+      .scroller{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:18px}
+      .tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:none;padding:3px 8px calc(4px + env(safe-area-inset-bottom))}
+      .tab .e{transition:none}
+      .tab.active .e{transform:none}               /* ไอคอนไม่เด้งขึ้น/ขยายตอนกด */
+      .tab:active{opacity:.7}
     </style>
   </head>
   <body>
@@ -664,6 +675,7 @@
       <div class="ab-sub">ตารางเวรรังสีการแพทย์ · รพ.จุฬาลงกรณ์ สภากาชาดไทย</div>
     </div>
 
+    <main class="scroller" id="scroller">
     <!-- ===== แท็บ 1: ค้นหา ===== -->
     <div class="screen on" id="sc-search">
       <div class="wrap">
@@ -820,6 +832,8 @@
         </div>
       </div>
     </div>
+
+    </main>
 
     <!-- ===== เมนูล่าง ===== -->
     <div class="tabbar">
@@ -1110,7 +1124,7 @@
       }
       function showApp(){
         document.getElementById('login').style.display='none';
-        document.getElementById('app').style.display='block';
+        document.getElementById('app').style.display='flex';
         var abHi=document.getElementById('abHi');if(abHi)abHi.textContent=greeting();
         var abNm=document.getElementById('abName');if(abNm)abNm.textContent=AUTH&&AUTH.name?AUTH.name:'';
         var abAv=document.getElementById('abAv');if(abAv)abAv.innerHTML=avatarSvg();
@@ -1119,7 +1133,7 @@
         if(inp&&!inp.value&&AUTH&&AUTH.name)inp.value=AUTH.name;   // เริ่มต้นค้นหาชื่อตัวเอง
         loadHero();
         startNotif();
-        window.scrollTo(0,0);
+        appScroll(0);
       }
       function doLogin(){
         var btn=document.getElementById('loginBtn');if(btn.disabled)return;
@@ -1140,7 +1154,7 @@
           .withFailureHandler(function(err){btn.disabled=false;btn.innerHTML=ic('login',18)+' เข้าสู่ระบบ';toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .login(name,pin,deviceLabel());
       }
-      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;CAL_SEL=null;HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
+      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;CAL_SEL=null;TAB_SCROLL={};HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
       function doChangePin(){
         if(!AUTH){toast('กรุณาเข้าสู่ระบบก่อน');return;}
         var oldp=(document.getElementById('cpOld').value||'').trim();
@@ -1447,7 +1461,13 @@
         }
       }catch(e){}
 
+      /* เลื่อนเฉพาะพื้นที่เนื้อหา (ไม่ใช่ทั้งหน้า) และจำตำแหน่งของแต่ละแท็บ */
+      var CUR_TAB='search',TAB_SCROLL={};
+      function appScroll(y){var s=document.getElementById('scroller');if(s)s.scrollTop=y||0;}
       function showTab(t){
+        var sc=document.getElementById('scroller');
+        if(sc){if(t===CUR_TAB){sc.scrollTo?sc.scrollTo({top:0,behavior:'smooth'}):(sc.scrollTop=0);}else TAB_SCROLL[CUR_TAB]=sc.scrollTop;}
+        var same=(t===CUR_TAB);CUR_TAB=t;
         ['search','cal','req','chat','me'].forEach(function(x){
           document.getElementById('sc-'+x).classList.toggle('on',x===t);
           document.getElementById('t-'+x).classList.toggle('active',x===t);
@@ -1456,7 +1476,7 @@
         if(t==='chat'){loadChatList();}
         if(t==='req'&&AUTH){loadMyRequests();}
         if(t==='cal'&&AUTH){calInit();}
-        window.scrollTo(0,0);
+        if(!same)appScroll(TAB_SCROLL[t]||0);   // กดแท็บเดิมซ้ำ = เลื่อนกลับขึ้นบนสุด
       }
       function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
         clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},2200);}
