@@ -25,27 +25,30 @@
       }catch(e){}})();
     </script>
     <script>
-      /* ความสูงจอจริงของแอป (--app-h): iPhone ที่เปิดจากไอคอนหน้าจอโฮมบางรุ่นรายงานความสูงสั้นไปเท่าแถบสถานะ
-         ทำให้ของที่ชิดขอบล่าง (แถบเมนู) ลอยสูงขึ้นมา จึงวัดเองแล้วใช้ความสูงเต็มจอแทน */
-      function calcAppHeight(innerH,innerW,screenW,screenH,ios,standalone){
-        var h=innerH;
-        if(ios&&standalone&&screenW&&screenH){
-          var full=innerW<=innerH?Math.max(screenW,screenH):Math.min(screenW,screenH),gap=full-innerH;
-          if(gap>10&&gap<80)h=full;   // สั้นไปเท่าแถบสถานะ (20–59px) → ใช้ความสูงเต็มจอ
-        }
-        return h;
+      /* iPhone แอปบนหน้าจอโฮม (iOS 26.1 ขึ้นไป, WebKit bug 301994 ยังไม่แก้): พื้นที่ของหน้าเว็บสั้นกว่าจอเท่าแถบสถานะ
+         และ iOS วาดแถบว่างไว้ข้างล่างซึ่งหน้าเว็บวาดทับไม่ได้ → ตรวจให้เจอ แล้วให้แถบเมนูกลืนไปกับแถบว่างนั้น (คลาส ios-gap) */
+      function iosBottomGap(innerH,innerW,screenW,screenH,ios,standalone,safeTop){
+        if(!(ios&&standalone&&screenW&&screenH&&safeTop>0))return 0;   // safeTop>0 = หน้าเว็บยังวาดใต้แถบสถานะ (แถบว่างอยู่ล่าง)
+        var full=innerW<=innerH?Math.max(screenW,screenH):Math.min(screenW,screenH),gap=full-innerH;
+        return (gap>=15&&gap<=80)?gap:0;
       }
       (function(){
         var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-        function fit(){
-          var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-          var v=calcAppHeight(window.innerHeight,window.innerWidth,screen&&screen.width,screen&&screen.height,ios,sa);
-          document.documentElement.style.setProperty('--app-h',v+'px');
+        if(!ios)return;
+        function safeTop(){
+          var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+          (document.body||document.documentElement).appendChild(p);var v=p.offsetHeight;p.parentNode.removeChild(p);return v;
         }
-        fit();
-        window.addEventListener('resize',fit);
-        window.addEventListener('orientationchange',function(){setTimeout(fit,300);});
-        document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fit,150);});
+        function check(){
+          var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+          var g=iosBottomGap(window.innerHeight,window.innerWidth,screen&&screen.width,screen&&screen.height,ios,sa,safeTop());
+          document.documentElement.classList.toggle('ios-gap',g>0);
+        }
+        check();
+        document.addEventListener('DOMContentLoaded',check);
+        window.addEventListener('resize',check);
+        window.addEventListener('orientationchange',function(){setTimeout(check,300);});
+        document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,150);});
       })();
     </script>
     <link rel="apple-touch-icon" href="../icons/apple-touch-180.png">
@@ -657,10 +660,12 @@
       .tab .e{transition:none}
       .tab.active .e{transform:none}               /* ไอคอนไม่เด้งขึ้น/ขยายตอนกด */
       .tab:active{opacity:.7}
-      /* ใช้ความสูงที่วัดได้ (--app-h) กับทุกอย่างที่เต็มจอ แทน inset:0 ที่ iPhone บางรุ่นคำนวณสั้นไป */
-      #app,#login,.modal,.sheet-full{top:0;bottom:auto;height:var(--app-h,100%)}
       /* แถบเมนูชิดขอบล่างขึ้นอีกนิด แต่ยังพ้นขีดด้านล่างของ iPhone */
       .tabbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 8px))}
+      /* บั๊ก iOS แถบว่างใต้แอป: แถบเมนูสีทึบเดียวกับแถบว่าง (สีพื้นหน้า) และไม่ต้องเว้นที่ให้ขีดด้านล่าง เพราะขีดอยู่ในแถบว่างแล้ว */
+      html.ios-gap .tabbar{padding-bottom:6px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+      html.ios-gap .modal-card{padding-bottom:18px}
+      html.ios-gap .sf-scroll{padding-bottom:24px}
     </style>
   </head>
   <body>
