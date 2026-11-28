@@ -11,14 +11,16 @@
  * Afterwards put the real sw.js back (with a new VERSION) when the page is fixed.
  * Details: backend/docs/RUNBOOK.md, section "ถอน service worker".
  * ===================================================================== */
-const PREFIX = 'tc-' + new URL('./', self.location).pathname.replace(/[^a-z0-9]+/gi, '-');
+const SCOPE_PATH = new URL('./', self.location).pathname;
+const PREFIX = 'tc:' + SCOPE_PATH + ':', OLD_PREFIX = 'tc-' + SCOPE_PATH.replace(/[^a-z0-9]+/gi, '-');
+const isMine = n => (n.indexOf(PREFIX) === 0) || (n.indexOf(OLD_PREFIX) === 0 && /^\d/.test(n.slice(OLD_PREFIX.length)));
 
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(n => n.indexOf(PREFIX) === 0).map(n => caches.delete(n)));
+    await Promise.all(names.filter(isMine).map(n => caches.delete(n)));
     await self.registration.unregister();
     const wins = await self.clients.matchAll({ type: 'window' });
     wins.forEach(w => { try { w.navigate(w.url); } catch (e) { /* ignore */ } });

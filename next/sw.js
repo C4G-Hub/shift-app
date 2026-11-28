@@ -8,13 +8,18 @@
  *  - Fonts / CDN (fonts.googleapis.com, fonts.gstatic.com, cdn.jsdelivr.net): network first, cache fallback.
  *  - Never intercepted: the Apps Script API (POST, and any script.google.com / googleusercontent.com URL),
  *    and everything else.
- *  - Cache Storage is shared by every app on c4g-hub.github.io (IPD-Shift, premium-shift-demo …), so only
- *    caches named with this app's prefix are ever deleted.
+ *  - Cache Storage is shared by every app on c4g-hub.github.io (IPD-Shift, premium-shift-demo …) and by the two
+ *    copies of this app (/shift-app/ and the test copy /shift-app/next/), so only this folder's caches are deleted:
+ *    "tc:<folder>:<version>" (and the older "tc-<folder-with-dashes><version>" names from before next20).
+ *  - At /shift-app/ the worker leaves /shift-app/next/ (its own worker) and legacy.html (the rollback page) alone.
  *  - Emergency rollback: replace this file with one that unregisters itself (see backend/docs/RUNBOOK.md).
  * ===================================================================== */
-const VERSION = '2026.11.28-next19';
-const PREFIX = 'tc-' + new URL('./', self.location).pathname.replace(/[^a-z0-9]+/gi, '-');   // e.g. tc--shift-app-next-
+const VERSION = '2026.11.28-next20';
+const SCOPE_PATH = new URL('./', self.location).pathname;                 // /shift-app/ or /shift-app/next/
+const PREFIX = 'tc:' + SCOPE_PATH + ':';                                    // e.g. tc:/shift-app/next/:
+const OLD_PREFIX = 'tc-' + SCOPE_PATH.replace(/[^a-z0-9]+/gi, '-');         // before next20: tc--shift-app-next-<version>
 const CACHE = PREFIX + VERSION;
+const isMine = n => (n.indexOf(PREFIX) === 0) || (n.indexOf(OLD_PREFIX) === 0 && /^\d/.test(n.slice(OLD_PREFIX.length)));
 const SHELL = ['./', './config.js', './js/net.js', './manifest.webmanifest',
   '../icons/icon-192.png', '../icons/icon-512.png', '../icons/favicon-32.png', '../icons/apple-touch-180.png'];
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
@@ -32,7 +37,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(n => n.indexOf(PREFIX) === 0 && n !== CACHE).map(n => caches.delete(n)));
+    await Promise.all(names.filter(n => isMine(n) && n !== CACHE).map(n => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -42,6 +47,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin === self.location.origin && (url.pathname.indexOf(SCOPE_PATH + 'next/') === 0 || url.pathname === SCOPE_PATH + 'legacy.html')) return;
   if (url.origin === self.location.origin || CDN_HOSTS.indexOf(url.hostname) >= 0) {
     event.respondWith(networkFirst(event));
   }
