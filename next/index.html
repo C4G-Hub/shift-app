@@ -24,6 +24,30 @@
         localStorage.setItem(k,String(n+1));
       }catch(e){}})();
     </script>
+    <script>
+      /* ความสูงจอจริงของแอป (--app-h): iPhone ที่เปิดจากไอคอนหน้าจอโฮมบางรุ่นรายงานความสูงสั้นไปเท่าแถบสถานะ
+         ทำให้ของที่ชิดขอบล่าง (แถบเมนู) ลอยสูงขึ้นมา จึงวัดเองแล้วใช้ความสูงเต็มจอแทน */
+      function calcAppHeight(innerH,innerW,screenW,screenH,ios,standalone){
+        var h=innerH;
+        if(ios&&standalone&&screenW&&screenH){
+          var full=innerW<=innerH?Math.max(screenW,screenH):Math.min(screenW,screenH),gap=full-innerH;
+          if(gap>10&&gap<80)h=full;   // สั้นไปเท่าแถบสถานะ (20–59px) → ใช้ความสูงเต็มจอ
+        }
+        return h;
+      }
+      (function(){
+        var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+        function fit(){
+          var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+          var v=calcAppHeight(window.innerHeight,window.innerWidth,screen&&screen.width,screen&&screen.height,ios,sa);
+          document.documentElement.style.setProperty('--app-h',v+'px');
+        }
+        fit();
+        window.addEventListener('resize',fit);
+        window.addEventListener('orientationchange',function(){setTimeout(fit,300);});
+        document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fit,150);});
+      })();
+    </script>
     <link rel="apple-touch-icon" href="../icons/apple-touch-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -633,6 +657,10 @@
       .tab .e{transition:none}
       .tab.active .e{transform:none}               /* ไอคอนไม่เด้งขึ้น/ขยายตอนกด */
       .tab:active{opacity:.7}
+      /* ใช้ความสูงที่วัดได้ (--app-h) กับทุกอย่างที่เต็มจอ แทน inset:0 ที่ iPhone บางรุ่นคำนวณสั้นไป */
+      #app,#login,.modal,.sheet-full{top:0;bottom:auto;height:var(--app-h,100%)}
+      /* แถบเมนูชิดขอบล่างขึ้นอีกนิด แต่ยังพ้นขีดด้านล่างของ iPhone */
+      .tabbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 8px))}
     </style>
   </head>
   <body>
