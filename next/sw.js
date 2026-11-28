@@ -12,7 +12,7 @@
  *    caches named with this app's prefix are ever deleted.
  *  - Emergency rollback: replace this file with one that unregisters itself (see backend/docs/RUNBOOK.md).
  * ===================================================================== */
-const VERSION = '2026.11.28-next17';
+const VERSION = '2026.11.28-next18';
 const PREFIX = 'tc-' + new URL('./', self.location).pathname.replace(/[^a-z0-9]+/gi, '-');   // e.g. tc--shift-app-next-
 const CACHE = PREFIX + VERSION;
 const SHELL = ['./', './config.js', './js/net.js', './manifest.webmanifest',

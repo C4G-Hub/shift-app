@@ -109,7 +109,9 @@
           { name: 'มานี', swapType: 'pack', swapTypeLabel: 'แลกแพ็ค Premium ↔ แพ็ค Premium', give: pk[0], gives: pk, takes: other, feeGive: 2500, feeTake: 2500 },
           { name: 'ปิติ', swapType: 'pack', swapTypeLabel: 'แลกแพ็ค Premium ↔ On-call', give: pk[0], gives: pk, takes: [on], feeGive: 2500, feeTake: 2400 },
           { name: 'วิชัย', swapType: 'oneway', swapTypeLabel: 'ยกทั้งแพ็ค Premium (ให้อีกฝ่ายรับแทน)', give: pk[0], gives: pk, takes: [], feeGive: 2500, feeTake: 0 },
-          { name: 'วิชัย', swapType: 'oneway', variant: 'premiumOnly', swapTypeLabel: 'ยกเฉพาะ Premium เช้า+บ่าย (คุณยังอยู่เวรดึก)', give: prem[0], gives: prem, takes: [], feeGive: 2000, feeTake: 0 }];
+          { name: 'วิชัย', swapType: 'oneway', variant: 'premiumOnly', swapTypeLabel: 'ยกเฉพาะ Premium เช้า+บ่าย (คุณยังอยู่เวรดึก)', give: prem[0], gives: prem, takes: [], feeGive: 2000, feeTake: 0 },
+          { name: 'ชูใจ', swapType: 'twoway', variant: 'nightOnly', swapTypeLabel: 'แลกเฉพาะดึก off (ประเภทเดียวกัน)', give: pk[0], gives: [pk[0]], takes: [sh(20, 'Portable3 (ดึก)', '00:00', '08:00', 500)], feeGive: 500, feeTake: 500 },
+          { name: 'ธนา', swapType: 'oneway', variant: 'nightOnly', swapTypeLabel: 'ยกเฉพาะดึก off (คุณยังอยู่ Premium)', give: pk[0], gives: [pk[0]], takes: [], feeGive: 500, feeTake: 0 }];
         return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: pc, pack: { shifts: pk, fee: 2500, premiumFee: 2000, hasNight: true } }); }, 700); });
       }
       var c = [
@@ -142,10 +144,11 @@
       var sh0 = args[1], src = all.filter(function (r) { return r.dateKey === sh0.dateKey && r.shiftCode === sh0.shiftCode; })[0];
       var pday = all.filter(function (r) { return r.dateKey === sh0.dateKey && (r.category === 'Premium' || r.start === '00:00'); });
       if (pday.some(function (r) { return r.category === 'Premium'; }) && pday.indexOf(src) > -1) {   // package post (whole or Premium only)
-        var parts = args[3] === 'premium' ? pday.filter(function (r) { return r.category === 'Premium'; }) : pday;
+        var parts = args[3] === 'premium' ? pday.filter(function (r) { return r.category === 'Premium'; }) : args[3] === 'night' ? pday.filter(function (r) { return r.category !== 'Premium'; }) : pday;
         var sl = function (r) { return { dateKey: r.dateKey, date: r.date, category: r.category, shiftCode: r.shiftCode, note: r.note, start: r.start, end: r.end, startMs: r.startMs, endMs: r.endMs, fee: r.fee }; };
-        var ps = sl(parts[0]); ps.category = 'Premium'; ps.note = parts.length === 3 ? 'แพ็ค Premium (ดึก + เช้า + บ่าย)' : 'Premium เช้า + บ่าย';
-        ps.end = parts[parts.length - 1].end; ps.endMs = parts[parts.length - 1].endMs; ps.fee = parts.reduce(function (t, r) { return t + r.fee; }, 0); ps.parts = parts.map(sl);
+        var ps = sl(parts[0]);
+        if (parts.length > 1) { ps.category = 'Premium'; ps.note = parts.length === 3 ? 'แพ็ค Premium (ดึก + เช้า + บ่าย)' : 'Premium เช้า + บ่าย';
+        ps.end = parts[parts.length - 1].end; ps.endMs = parts[parts.length - 1].endMs; ps.fee = parts.reduce(function (t, r) { return t + r.fee; }, 0); ps.parts = parts.map(sl); }
         window.__board.push({ id: 'GV' + Date.now(), author: ME, timeMs: Date.now(), note: String(args[2] || '').slice(0, 120), status: 'open', shift: ps });
         bv++; return later({ success: true, id: window.__board[window.__board.length - 1].id }, 500);
       }

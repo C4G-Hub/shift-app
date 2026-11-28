@@ -1701,7 +1701,7 @@
             if(res.pack&&res.pack.shifts&&res.pack.shifts.length>1){
               var pn=el('div','pack-note');pn.innerHTML='💎 เวร Premium แลกเป็น<b>แพ็ค</b> รวม '+Number(res.pack.fee).toLocaleString()+'฿';
               pn.appendChild(packList(res.pack.shifts));
-              pn.appendChild(el('div',null,'แลกกับแพ็ค Premium ของคนอื่น หรือ On-call (Gen IPD / CT IPD / CT ER) · ยกเวรได้ทั้งแพ็ค'+(res.pack.hasNight?' หรือเฉพาะ Premium เช้า+บ่าย':'')));
+              pn.appendChild(el('div',null,'แลกกับแพ็ค Premium ของคนอื่น หรือ On-call (Gen IPD / CT IPD / CT ER) · ยกเวรได้ทั้งแพ็ค'+(res.pack.hasNight?' หรือเฉพาะ Premium เช้า+บ่าย · ดึก off แลก/ยกแยกเดี่ยวได้':'')));
               var gbtn=pin.querySelector('.mini-give');pin.insertBefore(pn,gbtn||null);
               var ps=res.pack.shifts,pcd=pin.querySelector('.pin-card');   // การ์ดตรึงแสดงทั้งแพ็ค
               if(pcd){var pm=shiftType({category:'Premium',note:'Premium',start:'08:00'}),pkl=pcd.querySelector('.pk');
@@ -2107,11 +2107,12 @@
         var pack=packOfShift(s),mode='full';
         if(pack){   // แพ็ค Premium: การ์ด รายการเวร และค่าเวรเปลี่ยนตามที่เลือก (ทั้งแพ็ค / เฉพาะ Premium เช้า+บ่าย)
           var pm=shiftType({category:'Premium',note:'Premium',start:'08:00'});card.className='pin-card tod-'+pm.key;pill.textContent='';pill.appendChild(typePill(pm));
-          var pn=el('div','pack-note');pn.innerHTML='💎 เวร Premium ยกเป็น<b>แพ็ค</b>';var plist=packList(pack.full);pn.appendChild(plist);body.appendChild(pn);
-          var paint=function(){var parts=mode==='full'?pack.full:pack.premium;
-            card.querySelector('.pn').textContent=(mode==='full'&&pack.night)?'แพ็ค Premium':'Premium เช้า + บ่าย';
+          var pn=el('div','pack-note');pn.innerHTML='💎 เวรที่จะประกาศ';var plist=packList(pack.full);pn.appendChild(plist);body.appendChild(pn);
+          var paint=function(){var parts=mode==='full'?pack.full:mode==='night'?[pack.night]:pack.premium;
+            var mm=mode==='night'?shiftType(pack.night):pm;card.className='pin-card tod-'+mm.key;pill.textContent='';pill.appendChild(typePill(mm));
+            card.querySelector('.pn').textContent=mode==='night'?pack.night.note:(mode==='full'&&pack.night)?'แพ็ค Premium':'Premium เช้า + บ่าย';
             card.querySelector('.pd').textContent=(s.dateLabel||s.date||'')+' · '+parts[0].start+'–'+parts[parts.length-1].end;
-            card.querySelector('.pf').textContent=(mode==='full'?pack.fee:pack.premiumFee).toLocaleString()+'฿';
+            card.querySelector('.pf').textContent=(mode==='full'?pack.fee:mode==='night'?Number(pack.night.fee||0):pack.premiumFee).toLocaleString()+'฿';
             var nl=packList(parts);pn.replaceChild(nl,plist);plist=nl;};
           paint();
           if(pack.night){
@@ -2120,6 +2121,7 @@
               b.onclick=function(){mode=m;[].forEach.call(ch.children,function(x){x.classList.remove('on');});b.classList.add('on');paint();};return b;};
             ch.appendChild(opt('full','ทั้งแพ็ค','ดึก + Premium เช้า + บ่าย',pack.fee));
             ch.appendChild(opt('premium','เฉพาะ Premium เช้า + บ่าย','คุณยังอยู่เวรดึกเอง',pack.premiumFee));
+            ch.appendChild(opt('night','เฉพาะดึก off','คุณยังอยู่ Premium เช้า + บ่ายเอง',Number(pack.night.fee||0)));
             body.appendChild(ch);
           }
         }
