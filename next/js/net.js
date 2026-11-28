@@ -30,9 +30,9 @@
   var TRANSIENT = ['NETWORK', 'GOOGLE_ERROR', 'BAD_RESPONSE'];
   // Functions the page may call (must match API_ in Api.gs). Writes get 3 attempts, reads 2.
   var READS = ['verifyPin', 'validateSession', 'listDevices', 'bootstrap', 'poll', 'searchShiftsWeb', 'findSwapCandidates',
-    'getSwapRequests', 'getSwapMessages', 'getChatSummary', 'getStaffNames', 'startDirectChat', 'getMyProfile'];
+    'getSwapRequests', 'getSwapMessages', 'getChatSummary', 'getStaffNames', 'startDirectChat', 'getMyProfile', 'getBoard'];
   var WRITES = ['login', 'logout', 'logoutAll', 'revokeDevice', 'logSwapRequest', 'updateSwapRequest', 'sendSwapMessage',
-    'markChatRead', 'changePin', 'saveProfile'];
+    'markChatRead', 'changePin', 'saveProfile', 'setDayOff', 'postGiveaway', 'claimGiveaway', 'cancelGiveaway'];
   var FNS = READS.concat(WRITES);
   var READ_POLICY = { timeoutMs: 40000, waits: [1500] };
   var WRITE_POLICY = { timeoutMs: 45000, waits: [2000, 5000] };

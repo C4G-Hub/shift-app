@@ -47,6 +47,25 @@
     var copy = JSON.parse(JSON.stringify(window.__reqStore));
     return { success: true, mine: copy.filter(function (x) { return x.requester === ME; }), incoming: copy.filter(function (x) { return x.partner === ME; }) };
   };
+  // unavailable days (own) and the give-away board — window.__mockNewPost() simulates someone else posting
+  window.__off = {}; window.__off[lk(new Date(base.getTime() + 3 * DAY))] = 'ติดธุระ';
+  function bshift(d, note, st, en, fee, cat) { var dt = new Date(base.getTime() + d * DAY), h = +st.split(':')[0];
+    return { dateKey: lk(dt), date: dt.toLocaleDateString('th-TH'), category: cat, shiftCode: note, note: note, start: st, end: en,
+      startMs: dt.getTime() + h * 36e5, endMs: dt.getTime() + h * 36e5 + 8 * 36e5, fee: fee }; }
+  var bv = 1;
+  window.__board = [
+    { id: 'GV1', author: 'มานี', timeMs: now - 40 * 6e4, note: 'ติดธุระด่วน ขอบคุณมากค่ะ', shift: bshift(5, 'Gen ER2 (เช้า)', '08:00', '16:00', 1200, 'CRT'), status: 'open' },
+    { id: 'GV2', author: 'ปิติ', timeMs: now - 5 * 36e5, note: '', shift: bshift(6, 'คลินิกพิเศษ EX-OPD3 (เช้า)', '07:30', '12:00', 900, 'General'), status: 'open' },
+    { id: 'GV3', author: 'วิชัย', timeMs: now - 26 * 36e5, note: 'ไปต่างจังหวัด', shift: bshift(3, 'Portable3 (บ่าย)', '16:00', '24:00', 1100, 'CRT'), status: 'open' },
+    { id: 'GV4', author: ME, timeMs: now - 2 * 36e5, note: '', shift: bshift(10, 'Gen IPD1 (On-call)', '16:00', '24:00', 600, 'CRT'), status: 'claimed', claimedBy: 'ชูใจ' }];
+  function brief(p) { return { id: p.id, author: p.author, timeMs: p.timeMs, note: p.note, shift: p.shift }; }
+  function boardOpen() { return window.__board.filter(function (p) { return p.status === 'open' && p.shift.startMs > Date.now(); }).map(brief); }
+  function clashOf(p) { return all.some(function (r) { return r.dateKey === p.shift.dateKey; }); }
+  window.__mockNewPost = function () {
+    window.__board.push({ id: 'GV' + Date.now(), author: 'ธนา', timeMs: Date.now(), note: 'ลูกไม่สบาย', shift: bshift(8, 'CT ER1 (ดึก)', '00:00', '08:00', 1700, 'CRT'), status: 'open' });
+    bv++; scheduleNotif(0);
+  };
+  function later(v, ms) { return new Promise(function (r) { setTimeout(function () { r(v); }, ms || 400); }); }
   window.__calls = [];
   window.Net.call = function (fn, args) {
     window.__calls.push(fn + ' ' + (args[1] || '') + ' ' + (args[2] || ''));
@@ -55,6 +74,7 @@
       var rows = all.filter(function (r) { return r.startMs >= a && r.startMs < b; });
       var res = rows.length ? { success: true, data: rows, totalFee: rows.reduce(function (x, y) { return x + y.fee; }, 0), warnings: [],
         isSelf: String(args[0]).trim() === ME, dataAsOf: Date.now() - 5 * 6e4 } : { success: false, message: 'ไม่พบเวรในช่วงเวลาที่เลือกครับ' };
+      if (String(args[0]).trim() === ME) { var off = {}; Object.keys(window.__off).forEach(function (k) { var t = new Date(k + 'T00:00:00').getTime(); if (t >= a && t < b) off[k] = window.__off[k]; }); if (Object.keys(off).length) res.daysOff = off; }
       return new Promise(function (r) { setTimeout(function () { r(res); }, 400); });
     }
     if (fn === 'getSwapRequests') return new Promise(function (r) { setTimeout(function () { r(window.__mockReqs()); }, 300); });
@@ -82,8 +102,34 @@
     }
     if (fn === 'poll') {
       var pend = window.__reqStore.filter(function (x) { return x.partner === ME && x.status === 'เสนอ'; }).length;
-      return Promise.resolve({ success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 2, threads: [], pendingIn: pend } });
+      var pr = { success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 2, threads: [], pendingIn: pend }, bv: 'b' + bv };
+      if (String(args[2]) !== pr.bv) pr.board = { v: pr.bv, open: boardOpen() };
+      return Promise.resolve(pr);
     }
+    if (fn === 'setDayOff') { if (args[2]) window.__off[args[1]] = args[2]; else delete window.__off[args[1]]; return later({ success: true }, 500); }
+    if (fn === 'getBoard') {
+      var open = boardOpen().filter(function (p) { return p.author !== ME; }).map(function (p) { p.clash = clashOf(p); p.dayOff = window.__off[p.shift.dateKey] || ''; return p; });
+      var mine = window.__board.filter(function (p) { return p.author === ME && (p.status === 'open' || p.status === 'claimed'); })
+        .map(function (p) { var b = brief(p); b.status = p.status; b.claimedBy = p.claimedBy || ''; return b; });
+      return later({ success: true, open: open, mine: mine, v: 'b' + bv }, 350);
+    }
+    if (fn === 'postGiveaway') {
+      var sh0 = args[1], src = all.filter(function (r) { return r.dateKey === sh0.dateKey && r.shiftCode === sh0.shiftCode; })[0];
+      if (window.__board.some(function (p) { return p.author === ME && p.status === 'open' && p.shift.dateKey === sh0.dateKey && p.shift.shiftCode === sh0.shiftCode; }))
+        return later({ success: false, duplicate: true, message: 'ประกาศเวรนี้ไว้แล้ว' });
+      window.__board.push({ id: 'GV' + Date.now(), author: ME, timeMs: Date.now(), note: String(args[2] || '').slice(0, 120), status: 'open',
+        shift: { dateKey: src.dateKey, date: src.date, category: src.category, shiftCode: src.shiftCode, note: src.note, start: src.start, end: src.end, startMs: src.startMs, endMs: src.endMs, fee: src.fee } });
+      bv++; return later({ success: true, id: window.__board[window.__board.length - 1].id }, 500);
+    }
+    if (fn === 'claimGiveaway') {
+      var p = window.__board.filter(function (x) { return x.id === args[1]; })[0];
+      if (!p || p.status !== 'open') return later({ success: false, taken: true, message: 'มีคนรับเวรนี้ไปแล้ว' });
+      p.status = 'claimed'; p.claimedBy = ME; bv++;
+      window.__reqStore.unshift({ id: 'SW' + Date.now(), timeMs: Date.now(), time: '', requester: p.author, partner: ME, giveNote: p.shift.note, giveDate: p.shift.date,
+        takeSummary: '(ยกเวร ไม่มีเวรคืน)', feeGive: p.shift.fee, feeTake: 0, status: 'ตกลง', rosterStatus: 'pending' });
+      return later({ success: true, requestId: 'SWY', author: p.author, warning: clashOf(p) ? 'เวรนี้ชนหรือต่อกับเวรของคุณ' : '' }, 600);
+    }
+    if (fn === 'cancelGiveaway') { var q = window.__board.filter(function (x) { return x.id === args[1]; })[0]; if (q) q.status = 'cancelled'; bv++; return later({ success: true }, 400); }
     return Promise.resolve({ success: true, data: [], unchanged: true, mine: [], incoming: [] });
   };
   window.AUTH = { v: 2, name: ME, t: 'mock', admin: false };
