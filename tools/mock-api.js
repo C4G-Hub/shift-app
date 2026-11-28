@@ -17,6 +17,22 @@
       isError: d === 7, status: d === 7 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: d === 7 ? ['overlap'] : [] });
   }
   function pd(s) { var p = String(s).split('/'); return new Date(+p[2] > 2500 ? +p[2] - 543 : +p[2], +p[1] - 1, +p[0]).getTime(); }
+  var now = Date.now();
+  window.__reqStore = [
+    { id: 'R1', timeMs: now - 25 * 6e4, time: '', requester: 'มานี', partner: ME, giveNote: 'เวรดึก CRT', giveDate: 'วันศุกร์ที่ 4 ธ.ค. 2569',
+      takeSummary: 'U/S เวรเช้า (วันอังคารที่ 8 ธ.ค. 2569)', feeGive: 1700, feeTake: 800, status: 'เสนอ' },
+    { id: 'R2', timeMs: now - 3 * 36e5, time: '', requester: 'ปิติ', partner: ME, giveNote: 'คลินิก OR (เย็น)', giveDate: 'วันพุธที่ 9 ธ.ค. 2569',
+      takeSummary: '(ฝากทางเดียว)', feeGive: 1000, feeTake: 0, status: 'เสนอ' },
+    { id: 'R3', timeMs: now - 26 * 36e5, time: '', requester: ME, partner: 'ชูใจ', giveNote: 'CT เวรบ่าย', giveDate: 'วันเสาร์ที่ 12 ธ.ค. 2569',
+      takeSummary: 'CT เวรบ่าย (วันอาทิตย์ที่ 13 ธ.ค. 2569)', feeGive: 1100, feeTake: 1100, status: 'เสนอ' },
+    { id: 'R4', timeMs: now - 50 * 36e5, time: '', requester: 'วิชัย', partner: ME, giveNote: 'U/S เวรเช้า', giveDate: 'วันจันทร์ที่ 30 พ.ย. 2569',
+      takeSummary: '(ฝากทางเดียว)', feeGive: 800, feeTake: 0, status: 'ตกลง', rosterStatus: 'pending' },
+    { id: 'R5', timeMs: 0, time: '20 พ.ย. 2569', requester: ME, partner: 'ธนา', giveNote: 'เวรดึก', giveDate: 'วันเสาร์ที่ 21 พ.ย. 2569',
+      takeSummary: '(ฝากทางเดียว)', feeGive: 1700, feeTake: 0, status: 'ปฏิเสธ' }];
+  window.__mockReqs = function () {
+    var copy = JSON.parse(JSON.stringify(window.__reqStore));
+    return { success: true, mine: copy.filter(function (x) { return x.requester === ME; }), incoming: copy.filter(function (x) { return x.partner === ME; }) };
+  };
   window.__calls = [];
   window.Net.call = function (fn, args) {
     window.__calls.push(fn + ' ' + (args[1] || '') + ' ' + (args[2] || ''));
@@ -26,6 +42,16 @@
       var res = rows.length ? { success: true, data: rows, totalFee: rows.reduce(function (x, y) { return x + y.fee; }, 0), warnings: [],
         isSelf: String(args[0]).trim() === ME, dataAsOf: Date.now() - 5 * 6e4 } : { success: false, message: 'ไม่พบเวรในช่วงเวลาที่เลือกครับ' };
       return new Promise(function (r) { setTimeout(function () { r(res); }, 400); });
+    }
+    if (fn === 'getSwapRequests') return new Promise(function (r) { setTimeout(function () { r(window.__mockReqs()); }, 300); });
+    if (fn === 'updateSwapRequest') {
+      var all2 = window.__reqStore, hit = all2.filter(function (x) { return x.id === args[0]; })[0];
+      if (hit) hit.status = args[1];
+      return new Promise(function (r) { setTimeout(function () { r({ success: true }); }, 500); });
+    }
+    if (fn === 'poll') {
+      var pend = window.__reqStore.filter(function (x) { return x.partner === ME && x.status === 'เสนอ'; }).length;
+      return Promise.resolve({ success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 0, threads: [], pendingIn: pend } });
     }
     return Promise.resolve({ success: true, data: [], unchanged: true, mine: [], incoming: [] });
   };
