@@ -9,7 +9,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="เวรรังสีจุฬาฯ">
     <link rel="apple-touch-icon" href="../icon180.png">
-    <link rel="icon" href="../icon180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://script.google.com">
     <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <title>ระบบตรวจสอบตารางเวรนักรังสีการแพทย์ รพ.จุฬาลงกรณ์</title>
@@ -289,6 +290,18 @@
       .ph-row{font-size:12px;color:var(--muted);background:var(--card-2);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:1.7}
       .ph-row b{color:var(--brand-d);font-weight:700}
       .tpl-prev{white-space:pre-wrap;font-size:13.5px;line-height:1.55;color:var(--ink);background:var(--card-2);border-radius:10px;padding:12px;border:1px solid var(--line)}
+      .net-bar{position:sticky;top:0;z-index:60;display:none;align-items:center;gap:10px;padding:10px 14px;font-size:14px;font-weight:600;background:#fff4e5;color:#7a3e00;border-bottom:1px solid #f5c58a}
+      .net-bar.ro{background:#e8f1ff;color:#123a6b;border-color:#a9c6f0}
+      .net-bar button{margin-left:auto;background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+      :root[data-theme="dark"] .net-bar{background:#3a2a10;color:#ffd9a3;border-color:#6b4a14}
+      :root[data-theme="dark"] .net-bar.ro{background:#122641;color:#cfe2ff;border-color:#2b4a75}
+      .dev-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+      .dev-row:last-child{border-bottom:none}
+      .dev-main{flex:1;min-width:0}
+      .dev-name{font-weight:700;overflow-wrap:anywhere}
+      .dev-meta{font-size:13px;color:var(--muted)}
+      .dev-cur{font-size:12px;font-weight:700;color:#15803d;background:#e7f6ec;border-radius:999px;padding:2px 8px;margin-left:6px}
+      .dev-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
     </style>
   </head>
   <body>
@@ -314,6 +327,7 @@
 
     <!-- ===== แอปหลัก (แสดงหลังเข้าสู่ระบบ) ===== -->
     <div id="app" style="display:none">
+    <div class="net-bar" id="netBar" role="status" aria-live="polite"><span id="netBarText"></span><button type="button" id="netBarBtn" onclick="retryNow()">ลองใหม่</button></div>
     <div class="appbar">
       <div class="ab-top">
         <div class="ab-id">
@@ -419,19 +433,26 @@
           <input type="password" id="cpNew2" class="inp" inputmode="numeric" placeholder="พิมพ์รหัสใหม่อีกครั้ง" autocomplete="off" onkeydown="if(event.key==='Enter')doChangePin()">
           <button class="btn btn-primary" style="margin-top:14px" onclick="doChangePin()">🔑 เปลี่ยนรหัส PIN</button>
         </div>
+        <div class="card" id="devCard">
+          <p class="sec-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg> เครื่องที่เข้าสู่ระบบ</p>
+          <p class="sub-note" style="margin-top:0;margin-bottom:6px">เครื่องที่ยังล็อกอินค้างไว้ด้วยบัญชีของคุณ ถ้ามีเครื่องที่ไม่ใช้แล้วหรือไม่รู้จัก ให้กด "ยกเลิก"</p>
+          <div id="devList"></div>
+          <button class="btn btn-ghost" style="margin-top:12px" onclick="logoutAllDevices()">ออกจากระบบทุกเครื่อง</button>
+        </div>
         <div class="card">
           <p class="sec-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg> ติดตั้งเป็นแอปบนมือถือ</p>
           <div class="step"><div class="n">1</div><div class="tx">เปิดแอปนี้ในเบราว์เซอร์ (Safari สำหรับ iPhone / Chrome สำหรับ Android)</div></div>
           <div class="step"><div class="n">2</div><div class="tx">กดปุ่ม <b>แชร์</b> ⬆️ (iPhone) หรือเมนู <b>⋮</b> (Android)</div></div>
           <div class="step"><div class="n">3</div><div class="tx">เลือก <b>"เพิ่มลงในหน้าจอโฮม"</b> (Add to Home Screen)</div></div>
-          <div class="step"><div class="n">4</div><div class="tx">จะได้แอปบนหน้าจอโฮม เปิดเต็มจอเหมือนแอปจริง (บน iPhone ไอคอนอาจเป็นภาพหน้าแอป)</div></div>
+          <div class="step"><div class="n">4</div><div class="tx">จะได้แอปบนหน้าจอโฮม เปิดเต็มจอเหมือนแอปจริง (เปิดครั้งต่อไปไม่ต้องใส่รหัสอีก)</div></div>
         </div>
         <div class="card">
           <p class="sec-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> เกี่ยวกับ</p>
           <div class="kv"><span class="k">ระบบ</span><span style="text-align:right">ตรวจสอบตารางเวรนักรังสีการแพทย์</span></div>
           <div class="kv"><span class="k">หน่วยงาน</span><span style="text-align:right">รพ.จุฬาลงกรณ์ สภากาชาดไทย</span></div>
           <div class="kv"><span class="k">ฟีเจอร์</span><span>ค้นหา · แลกเวร · ปฏิทิน</span></div>
-          <div class="kv"><span class="k">ข้อมูล</span><span>General · CRT · Premium</span></div>
+          <div class="kv"><span class="k">ข้อมูล</span><span>General · CRT · Premium · OR</span></div>
+          <div class="kv"><span class="k">รุ่น</span><span id="appVer" style="text-align:right">-</span></div>
         </div>
       </div>
     </div>
@@ -735,6 +756,33 @@
           .withFailureHandler(function(err){toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .changePin(AUTH,oldp,np);
       }
+      /* ===== เครื่องที่เข้าสู่ระบบ ===== */
+      function fmtWhen(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});}
+      function loadDevices(){
+        var box=document.getElementById('devList');if(!box||!AUTH)return;
+        box.innerHTML='<div class="loading"><div class="spin"></div></div>';
+        google.script.run.withSuccessHandler(function(res){
+          box.innerHTML='';
+          if(!res||!res.success){box.appendChild(el('p','sub-note','โหลดรายการเครื่องไม่สำเร็จ'));return;}
+          (res.devices||[]).forEach(function(d){
+            var row=el('div','dev-row'),main=el('div','dev-main'),nm=el('div','dev-name',d.label||'อุปกรณ์');
+            if(d.current)nm.appendChild(el('span','dev-cur','เครื่องนี้'));
+            main.appendChild(nm);main.appendChild(el('div','dev-meta','ใช้ล่าสุด '+fmtWhen(d.lastSeenAt)+' · เข้าสู่ระบบ '+fmtWhen(d.createdAt)));row.appendChild(main);
+            if(!d.current){var b=el('button','dev-btn','ยกเลิก');b.type='button';b.onclick=function(){revokeDev(d.id,d.label);};row.appendChild(b);}
+            box.appendChild(row);
+          });
+        }).withFailureHandler(function(){box.innerHTML='';box.appendChild(el('p','sub-note','โหลดรายการเครื่องไม่สำเร็จ'));}).listDevices(AUTH);
+      }
+      function revokeDev(id,label){
+        if(!confirm('ยกเลิกการเข้าสู่ระบบของ "'+(label||'อุปกรณ์')+'"?\nเครื่องนั้นจะต้องใส่รหัส PIN ใหม่'))return;
+        google.script.run.withSuccessHandler(function(res){toast(res&&res.success?'ยกเลิกเครื่องแล้ว':((res&&res.message)||'ยกเลิกไม่สำเร็จ'));loadDevices();})
+          .withFailureHandler(function(e){toast('ผิดพลาด: '+(e&&e.message?e.message:e));}).revokeDevice(AUTH,id);
+      }
+      function logoutAllDevices(){
+        if(!confirm('ออกจากระบบทุกเครื่อง รวมเครื่องนี้?\nทุกเครื่องจะต้องใส่รหัส PIN ใหม่'))return;
+        google.script.run.withSuccessHandler(function(res){if(res&&res.success){AUTH.t=null;logout();toast('ออกจากระบบทุกเครื่องแล้ว');}else toast((res&&res.message)||'ไม่สำเร็จ');})
+          .withFailureHandler(function(e){toast('ผิดพลาด: '+(e&&e.message?e.message:e));}).logoutAll(AUTH);
+      }
       function renderLoginRecent(){
         var box=document.getElementById('loginRecent');if(!box)return;box.innerHTML='';
         getRecent().forEach(function(n){
@@ -753,13 +801,22 @@
         google.script.run
           .withSuccessHandler(function(res){
             area.innerHTML='';
+            if(res&&res.success&&res.data)saveShiftCache(res.data);
             if(!res||!res.success||!res.data||!res.data.length)return;
-            var now=Date.now();
-            var up=res.data.filter(function(s){return s.startMs>now&&!s.isError;}).sort(function(a,b){return a.startMs-b.startMs;});
-            if(up.length)area.appendChild(renderHero(up[0]));
+            renderHeroFrom(area,res.data,null);
           })
-          .withFailureHandler(function(){area.innerHTML='';})
+          .withFailureHandler(function(){area.innerHTML='';var c=loadShiftCache();if(c)renderHeroFrom(area,c.data,c.at);})
           .searchShiftsWeb(AUTH.name,fmtSrv(today),fmtSrv(end),AUTH);
+      }
+      /* เก็บเวรของฉันไว้ดูตอนออฟไลน์ (เฉพาะในเครื่องนี้) */
+      function saveShiftCache(data){try{localStorage.setItem('tc_cache_v1',JSON.stringify({at:Date.now(),name:AUTH&&AUTH.name,data:data}));}catch(e){}}
+      function loadShiftCache(){try{var c=JSON.parse(localStorage.getItem('tc_cache_v1')||'null');return c&&AUTH&&c.name===AUTH.name?c:null;}catch(e){return null;}}
+      function renderHeroFrom(area,data,cachedAt){
+        var now=Date.now();
+        var up=data.filter(function(s){return s.startMs>now&&!s.isError;}).sort(function(a,b){return a.startMs-b.startMs;});
+        if(!up.length)return;
+        area.appendChild(renderHero(up[0]));
+        if(cachedAt){var d=new Date(cachedAt);area.appendChild(el('p','sub-note','ข้อมูลล่าสุดเมื่อ '+d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+' (ออฟไลน์)'));}
       }
       function renderHero(s){
         var a=new Date(s.startMs);a.setHours(0,0,0,0);var b=new Date();b.setHours(0,0,0,0);
@@ -855,7 +912,7 @@
           document.getElementById('sc-'+x).classList.toggle('on',x===t);
           document.getElementById('t-'+x).classList.toggle('active',x===t);
         });
-        if(t==='me'){setMe();loadDashboard(false);loadTplEditor();}
+        if(t==='me'){setMe();loadDashboard(false);loadTplEditor();loadDevices();}
         if(t==='chat'){loadChatList();}
         if(t==='req'&&AUTH){loadMyRequests();}
         window.scrollTo(0,0);
@@ -1083,7 +1140,7 @@
           .updateSwapRequest(id,status,AUTH);
       }
       /* ===== แชทในแอป ===== */
-      var chatReqId=null,chatPoll=null,chatCount=-1;
+      var chatReqId=null,chatPoll=null,chatCount=-1,chatLastChange=0;
       function openChat(reqId,otherName){
         chatReqId=reqId;chatCount=-1;
         document.getElementById('chatTitle').textContent='แชทกับ '+(otherName||'');
@@ -1091,22 +1148,28 @@
         document.getElementById('chatModal').style.display='flex';
         document.getElementById('chatText').value='';
         loadChat();markRead(reqId);
-        if(chatPoll)clearInterval(chatPoll);
-        chatPoll=setInterval(loadChat,5000);
+        chatLastChange=Date.now();
         setTimeout(function(){var t=document.getElementById('chatText');if(t)t.focus();},150);
       }
-      function closeChat(){if(chatReqId)markRead(chatReqId);document.getElementById('chatModal').style.display='none';if(chatPoll){clearInterval(chatPoll);chatPoll=null;}chatReqId=null;}
+      function closeChat(){if(chatReqId)markRead(chatReqId);document.getElementById('chatModal').style.display='none';clearTimeout(chatPoll);chatPoll=null;chatReqId=null;}
+      /* แชทที่เปิดอยู่: เช็กทุก 4 วินาที → 8 วินาทีเมื่อเงียบ 1 นาที → 15 วินาทีเมื่อเงียบ 5 นาที; หยุดเมื่อแอปอยู่เบื้องหลัง */
+      function scheduleChat(){clearTimeout(chatPoll);chatPoll=null;if(!chatReqId||document.hidden)return;var q=Date.now()-chatLastChange;chatPoll=setTimeout(loadChat,q>300000?15000:q>60000?8000:4000);}
       function loadChat(){
         if(!chatReqId)return;
         if(document.getElementById('chatModal').style.display!=='flex'){closeChat();return;}
+        var forId=chatReqId;
         google.script.run
           .withSuccessHandler(function(res){
-            if(!res||!res.success){if(res&&res.authRequired)toast('กรุณาเข้าสู่ระบบ');return;}
-            if(res.unchanged)return;                              // ไม่มีข้อความใหม่ → ไม่ต้อง render ซ้ำ
-            if(res.count!=null)chatCount=res.count;
-            renderChat(res.messages||[]);
+            if(forId!==chatReqId)return;                         // คำตอบของห้องที่ปิดไปแล้ว
+            if(!res||!res.success){if(res&&res.authRequired)toast('กรุณาเข้าสู่ระบบ');scheduleChat();return;}
+            if(!res.unchanged){                                 // มีข้อความใหม่
+              if(res.count!=null)chatCount=res.count;
+              chatLastChange=Date.now();
+              renderChat(res.messages||[]);
+            }
+            scheduleChat();
           })
-          .withFailureHandler(function(){})
+          .withFailureHandler(function(){if(forId===chatReqId)scheduleChat();})
           .getSwapMessages(AUTH,chatReqId,chatCount);
       }
       function renderChat(msgs){
@@ -1123,7 +1186,7 @@
         var inp=document.getElementById('chatText');var t=inp.value.trim();if(!t||!chatReqId)return;
         inp.value='';
         google.script.run
-          .withSuccessHandler(function(res){if(res&&res.success){loadChat();}else{toast((res&&res.message)||'ส่งไม่สำเร็จ');inp.value=t;}})
+          .withSuccessHandler(function(res){if(res&&res.success){chatLastChange=Date.now();loadChat();}else{toast((res&&res.message)||'ส่งไม่สำเร็จ');inp.value=t;}})
           .withFailureHandler(function(e){toast('ผิดพลาด: '+(e&&e.message?e.message:e));inp.value=t;})
           .sendSwapMessage(AUTH,chatReqId,t);
       }
@@ -1149,13 +1212,22 @@
         });
       }
       function updateChatBadge(n){var b=document.getElementById('chatBadge');if(!b)return;if(n>0){b.textContent=n>99?'99+':String(n);b.style.display='flex';}else b.style.display='none';}
-      var notifPoll=null,lastUnread=0,notifInit=false;
-      function startNotif(){if(notifPoll)clearInterval(notifPoll);checkUnread();notifPoll=setInterval(checkUnread,30000);}
-      function stopNotif(){if(notifPoll){clearInterval(notifPoll);notifPoll=null;}}
+      /* เช็กของใหม่: poll() ไม่อ่านชีตถ้าไม่มีอะไรเปลี่ยน; ทุก 30 วินาที → 60 เมื่อไม่ได้แตะ 2 นาที → 120 เมื่อ 10 นาที;
+         หยุดเมื่อแอปอยู่เบื้องหลังหรือไม่ได้แตะ 30 นาที; กลับมาแล้วเช็กทันที; ผิดพลาดถอยห่างได้ถึง 5 นาที */
+      var notifPoll=null,lastUnread=0,notifInit=false,pollVer=null,lastActive=Date.now(),notifBackoff=0;
+      function notifDelay(){var idle=Date.now()-lastActive;var b=idle>600000?120000:idle>120000?60000:30000;if(notifBackoff)b=Math.min(300000,b*Math.pow(2,notifBackoff));return Math.round(b*(0.85+Math.random()*0.3));}
+      function scheduleNotif(ms){clearTimeout(notifPoll);notifPoll=null;if(!AUTH||document.hidden||Date.now()-lastActive>1800000)return;notifPoll=setTimeout(checkUnread,ms==null?notifDelay():ms);}
+      function startNotif(){notifInit=false;pollVer=null;scheduleNotif(0);}
+      function stopNotif(){clearTimeout(notifPoll);notifPoll=null;}
       function checkUnread(){
+        clearTimeout(notifPoll);notifPoll=null;
         if(!AUTH)return;
-        google.script.run.withSuccessHandler(function(res){
-          if(!res||!res.success)return;
+        google.script.run.withSuccessHandler(function(p){
+          notifBackoff=0;
+          if(p&&p.authRequired){scheduleNotif();return;}
+          if(p&&p.ver)pollVer=p.ver;
+          var res=p&&p.summary;
+          if(!p||!p.success||p.unchanged||!res||!res.success){scheduleNotif();return;}
           var u=res.totalUnread||0;
           var openId=(document.getElementById('chatModal').style.display==='flex')?chatReqId:null;   // ไม่นับห้องที่กำลังเปิดอ่านอยู่
           if(openId&&res.threads){res.threads.forEach(function(t){if(t.reqId===openId)u-=t.unread;});if(u<0)u=0;}
@@ -1163,8 +1235,14 @@
           if(notifInit&&u>lastUnread)toast('💬 มีข้อความแชทใหม่ ('+u+')');
           notifInit=true;lastUnread=u;
           var sc=document.getElementById('sc-chat');if(sc&&sc.classList.contains('on'))renderChatList(res.threads||[]);
-        }).withFailureHandler(function(){}).getChatSummary(AUTH);
+          scheduleNotif();
+        }).withFailureHandler(function(){notifBackoff=Math.min(notifBackoff+1,4);scheduleNotif();}).poll(AUTH,pollVer);
       }
+      document.addEventListener('visibilitychange',function(){
+        if(document.hidden){stopNotif();clearTimeout(chatPoll);chatPoll=null;return;}
+        lastActive=Date.now();if(AUTH){scheduleNotif(0);if(chatReqId)loadChat();}
+      });
+      ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){var idle=Date.now()-lastActive>1800000;lastActive=Date.now();if(idle&&AUTH&&!notifPoll)scheduleNotif(0);},{passive:true});});
       var EMOJIS=['😀','😄','😁','😅','😂','🙂','😉','😍','😘','😎','🤗','🤔','😴','😢','😭','😡','🥰','😇','👍','👎','🙏','👏','🙌','💪','✌️','🤝','❤️','🎉','✨','🔥','💯','⏰','📅','🏥','💊','☕','🌙','☀️','🆗','❗'];
       function buildEmojiPanel(){var p=document.getElementById('emojiPanel');if(!p||p.childNodes.length)return;EMOJIS.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=function(){insertEmoji(e);};p.appendChild(b);});}
       function toggleEmoji(){var p=document.getElementById('emojiPanel');if(!p)return;buildEmojiPanel();p.style.display=(p.style.display==='none'?'flex':'none');}
@@ -1352,6 +1430,15 @@
       }
 
       renderRecent();
+      /* ===== แถบสถานะการเชื่อมต่อ ===== */
+      function setNetBar(text,cls,showBtn){var b=document.getElementById('netBar');if(!b)return;if(!text){b.style.display='none';return;}
+        document.getElementById('netBarText').textContent=text;b.className='net-bar'+(cls?' '+cls:'');document.getElementById('netBarBtn').style.display=showBtn?'':'none';b.style.display='flex';}
+      function retryNow(){setNetBar('');if(AUTH){loadHero();scheduleNotif(0);}}
+      window.addEventListener('net:down',function(){setNetBar((navigator.onLine===false?'ไม่มีอินเทอร์เน็ต':'เชื่อมต่อระบบไม่ได้')+' — แสดงข้อมูลล่าสุดที่บันทึกไว้','',true);});
+      window.addEventListener('net:up',function(){setNetBar('');});
+      Net.onMeta(function(m){var v=document.getElementById('appVer');if(v)v.textContent=((window.APP_CONFIG&&APP_CONFIG.VERSION)||'')+' · API '+(m.build||'');
+        if(m.mode==='ro')setNetBar('ระบบสำรอง: ดูตารางได้ แต่แลกเวร/แชทชั่วคราวไม่ได้','ro',false);});
+      if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
       boot();
     </script>
   </body>

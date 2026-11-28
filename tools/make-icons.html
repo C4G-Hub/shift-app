@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>make icons</title>
+<p>Renders the PWA icons from ../app-icon.svg with canvas. Open via tools/serve.mjs, then call makeIcons().</p>
+<script>
+async function svgText() { return (await fetch('../app-icon.svg', { cache: 'no-store' })).text(); }
+function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function render(svg, size) {
+  const img = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  c.getContext('2d').drawImage(img, 0, 0, size, size);
+  return c.toDataURL('image/png');
+}
+async function makeIcons() {
+  const svg = await svgText();
+  const maskable = svg.replace('rx="118"', 'rx="0"');   // full-bleed background; the badge sits inside the safe zone
+  return {
+    'icon-192.png': await render(svg, 192),
+    'icon-512.png': await render(svg, 512),
+    'icon-maskable-512.png': await render(maskable, 512),
+    'favicon-32.png': await render(svg, 32),
+  };
+}
+</script>

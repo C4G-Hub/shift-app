@@ -7,6 +7,7 @@
  *  Net.newEpoch()          call on login/logout: answers to older requests are dropped
  *  Net.onMeta(fn)          fn(meta) after every answer ({build, role, env, mode})
  *  Net.health(url)         → Promise<{ok, ...}> (GET ?health=1)
+ *  Net.down + window events "net:down" / "net:up"   reachability of the backend (for an outage banner)
  *  google.script.run       the same API as inside Apps Script (withSuccessHandler / withFailureHandler /
  *                          <function>(...args)), so the page's existing call sites keep working
  *  deviceLabel()           a short human label for this device ("iPhone · Safari (แอป)")
@@ -109,8 +110,13 @@
           });
         });
       }
-      return run(1);
+      return run(1).then(function (d) { setDown(false); return d; }, function (err) {
+        setDown(isTransient(err) || err.code === 'NOT_CONFIGURED');   // a refusal still means the server answered
+        throw err;
+      });
     },
+    /** true while the last call could not reach any endpoint */
+    down: false,
 
     /** Switch to the first other endpoint whose health check passes. → Promise<boolean> */
     failover: function () {
@@ -127,6 +133,13 @@
       return next();
     }
   };
+
+  /** Fires window events "net:down" / "net:up" when reachability changes. */
+  function setDown(v) {
+    if (Net.down === v) return;
+    Net.down = v;
+    try { global.dispatchEvent(new global.Event(v ? 'net:down' : 'net:up')); } catch (e) {}
+  }
 
   /** google.script.run stand-in: same chaining API, results come from Net.call. */
   function runner(ok, fail) {
