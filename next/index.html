@@ -528,6 +528,44 @@
       .di-time{font-size:13.5px;color:var(--muted);margin-top:3px}
       .tab{font-size:12px}
       :root[data-theme="dark"] .tod-night{--ac:#94a3c8}   /* จุด/แถบเวรดึกให้เห็นชัดบนพื้นมืด */
+      /* ===== เฟส 4: หน้าหลักแบบสรุป ===== */
+      .todo{padding:4px 0;overflow:hidden}
+      .todo-h{font-size:15px;font-weight:700;padding:10px 16px 4px;color:var(--ink);display:flex;align-items:center;gap:7px}
+      .todo-row{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;font:inherit;color:var(--ink);text-align:left;
+                padding:10px 14px 10px 16px;min-height:52px;cursor:pointer;border-top:1px solid var(--line)}
+      .todo-h+.todo-row{border-top:none}
+      .todo-row:active{background:var(--card-2)}
+      .todo-row .ti{font-size:20px;flex:none;width:26px;text-align:center}
+      .todo-row .tt{flex:1;min-width:0;font-size:14px;line-height:1.45}
+      .todo-row .tt small{display:block;font-size:12.5px;color:var(--muted)}
+      .todo-row .ta{flex:none;font-size:13px;font-weight:700;color:var(--brand-d);background:var(--brand-l);border-radius:999px;padding:6px 12px}
+      .todo-ok{font-size:13.5px;color:var(--muted);text-align:center;margin:-4px 0 14px}
+      .row-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 2px 8px}
+      .row-head .sec-title{margin:0}
+      .link-btn{background:none;border:none;color:var(--brand-d);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:40px;padding:0 4px}
+      .strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:0 -2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+      .strip::-webkit-scrollbar{display:none}
+      .sd{flex:none;width:52px;min-height:74px;scroll-snap-align:start;border:none;border-radius:14px;background:var(--card-2);color:var(--ink);font:inherit;
+          display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;cursor:pointer}
+      .sd .w{font-size:12px;color:var(--muted);font-weight:600}
+      .sd .n{font-size:17px;font-weight:700;line-height:1.2}
+      .sd.we .w{color:var(--brand-d)}
+      .sd.has{background:var(--card);box-shadow:inset 0 0 0 1px var(--line),var(--shadow)}
+      .sd.flag{box-shadow:inset 0 0 0 2px var(--danger),var(--shadow)}
+      .sd.today{background:var(--cta);color:#fff}
+      .sd.today .w{color:rgba(255,255,255,.92)}
+      .sd:active{transform:scale(.95)}
+      .income{cursor:pointer}
+      .inc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+      .inc-lab{font-size:13px;color:var(--muted)}
+      .inc-big{font-size:27px;font-weight:700;color:var(--ink);line-height:1.15}
+      .inc-cnt{font-size:13px;color:var(--muted);text-align:right;flex:none}
+      .inc-cnt b{display:block;font-size:20px;color:var(--ink)}
+      .inc-bar{height:8px;border-radius:999px;background:var(--card-2);overflow:hidden;margin-top:10px}
+      .inc-bar i{display:block;height:100%;background:var(--cta);border-radius:999px}
+      .inc-note{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+      .hero .hwarn{display:inline-flex;align-items:center;gap:5px;background:var(--danger);color:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;margin:8px 6px 0 0;position:relative;z-index:1}
+      :root[data-theme="dark"] .hero .hwarn{background:#e11d48}
     </style>
   </head>
   <body>
@@ -575,6 +613,9 @@
       <div class="wrap">
         <div id="homeTip"></div>
         <div id="heroArea"></div>
+        <div id="todoArea"></div>
+        <div id="stripArea"></div>
+        <div id="incomeArea"></div>
         <div class="mine-head">
           <p class="sec-title" id="mineTitle">📅 เวรของฉัน</p>
           <span class="mine-asof" id="mineAsOf"></span>
@@ -1019,7 +1060,7 @@
           .withFailureHandler(function(err){btn.disabled=false;btn.innerHTML=ic('login',18)+' เข้าสู่ระบบ';toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .login(name,pin,deviceLabel());
       }
-      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
+      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;HOME_DATA=null;lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
       function doChangePin(){
         if(!AUTH){toast('กรุณาเข้าสู่ระบบก่อน');return;}
         var oldp=(document.getElementById('cpOld').value||'').trim();
@@ -1078,24 +1119,102 @@
       }
 
       /* ===== เวรถัดไป (hero) ===== */
+      /** ช่วงข้อมูลของหน้าหลัก: ตั้งแต่ต้นเดือนก่อนเดือนที่จ่าย (รอบเงินเดือน 16–15 และ Portable4 ที่คิดตามเดือนก่อน) ถึง 45 วันข้างหน้า */
+      function homeRange(){
+        var t=new Date();t.setHours(0,0,0,0);var y=t.getFullYear(),m=t.getMonth(),d=t.getDate();
+        var pay=d>=16?new Date(y,m+1,1):new Date(y,m,1);
+        return {a:new Date(pay.getFullYear(),pay.getMonth()-1,1),b:new Date(y,m,d+45),py:pay.getFullYear(),pm:pay.getMonth()};
+      }
+      var HOME_DATA=null;   // {data, at, cachedAt} เวรของฉันในช่วง homeRange()
       function loadHero(){
         var area=document.getElementById('heroArea');if(!area||!AUTH)return;
         var sk=el('div','skel');sk.style.height='92px';sk.style.borderRadius='20px';sk.style.marginBottom='14px';
         area.innerHTML='';area.appendChild(sk);
-        var today=new Date(),end=new Date(today.getFullYear(),today.getMonth(),today.getDate()+45);
-        var mineHere=(MINE==='ahead'&&!OTHER_SHOWN), req=++MINE_REQ;   // รายการ "ข้างหน้า" ใช้คำตอบเดียวกับการ์ดนี้ ไม่ต้องขอซ้ำ
+        var r=homeRange(),mineHere=(MINE==='ahead'&&!OTHER_SHOWN),req=++MINE_REQ;   // รายการ "ข้างหน้า" ใช้คำตอบเดียวกัน ไม่ต้องขอซ้ำ
         if(mineHere){setMineHead('ahead');setBusy(true);}
         google.script.run
           .withSuccessHandler(function(res){
             area.innerHTML='';
+            if(res&&res.authRequired){if(mineHere&&req===MINE_REQ)setBusy(false);return;}
             if(res&&res.success&&res.data)saveShiftCache(res.data);
-            if(mineHere&&req===MINE_REQ){setBusy(false);showMine(res,null);}
-            if(!res||!res.success||!res.data||!res.data.length)return;
-            renderHeroFrom(area,res.data,null);
+            renderHome((res&&res.success&&res.data)?res.data:[],null);
+            if(mineHere&&req===MINE_REQ){setBusy(false);showMine(aheadOf(res),null);}
           })
-          .withFailureHandler(function(err){area.innerHTML='';var c=loadShiftCache();if(c)renderHeroFrom(area,c.data,c.at);
-            if(mineHere&&req===MINE_REQ){setBusy(false);showMineFailed(err,c);}})
-          .searchShiftsWeb(AUTH.name,fmtSrv(today),fmtSrv(end),AUTH);
+          .withFailureHandler(function(err){
+            area.innerHTML='';var c=loadShiftCache();if(c)renderHome(c.data,c.at);
+            if(mineHere&&req===MINE_REQ){setBusy(false);showMineFailed(err,c?{data:aheadData(c.data),at:c.at}:null);}
+          })
+          .searchShiftsWeb(AUTH.name,fmtSrv(r.a),fmtSrv(r.b),AUTH);
+      }
+      function aheadData(data){var rg=mineRange('ahead'),a=isoKey(rg.a),b=isoKey(rg.b);return (data||[]).filter(function(s){return s.dateKey>=a&&s.dateKey<=b;});}
+      function aheadOf(res){
+        if(!res||!res.success)return res;
+        var d=aheadData(res.data);if(!d.length)return {success:false,message:'ไม่พบเวร',dataAsOf:res.dataAsOf};
+        var fee=0;d.forEach(function(s){fee+=Number(s.fee)||0;});
+        return {success:true,data:d,totalFee:fee,warnings:res.warnings,isSelf:true,dataAsOf:res.dataAsOf};
+      }
+      function renderHome(data,cachedAt){
+        HOME_DATA={data:data||[],at:Date.now(),cachedAt:cachedAt||null};
+        var area=document.getElementById('heroArea');area.innerHTML='';renderHeroFrom(area,HOME_DATA.data,cachedAt);
+        renderTodo();renderStrip();renderIncome();
+      }
+      /* การ์ด "ต้องทำ": คำขอรอตอบ, แชทยังไม่อ่าน, เวรข้างหน้าที่ติดปัญหา */
+      function renderTodo(){
+        var box=document.getElementById('todoArea');if(!box)return;box.innerHTML='';if(!AUTH)return;
+        var rows=[],now=Date.now();
+        function row(icon,text,sub,act,fn){rows.push({icon:icon,text:text,sub:sub,act:act,fn:fn});}
+        if(lastPendingIn>0)row('📨','คำขอแลกเวรรอคุณตอบ '+lastPendingIn+' รายการ','','ดู',function(){showTab('req');});
+        if(lastUnread>0)row('💬','ข้อความแชทที่ยังไม่ได้อ่าน '+lastUnread+' ข้อความ','','เปิด',function(){showTab('chat');});
+        var bad=((HOME_DATA&&HOME_DATA.data)||[]).filter(function(s){return s.isError&&s.startMs>now;}).sort(function(a,b){return a.startMs-b.startMs;});
+        bad.slice(0,3).forEach(function(s){
+          var d=new Date(s.startMs);
+          row('⚠️',s.note+' · '+['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getDay()]+' '+d.getDate()+' '+THAI_MON[d.getMonth()],
+            String(s.status||'ติดปัญหา').replace(/⚠️\s*/g,''),'หาคนแลก',function(){findSwapRow(s);});
+        });
+        if(bad.length>3)row('📅','เวรติดปัญหาอีก '+(bad.length-3)+' รายการ','ดูในตารางเวร','ดู',function(){showTab('cal');});
+        if(!rows.length){if(HOME_DATA)box.appendChild(el('p','todo-ok','✨ ไม่มีอะไรค้าง'));return;}
+        var card=el('div','card todo');var hd=el('div','todo-h');hd.innerHTML=ic('clipboard',18)+' ต้องทำ';card.appendChild(hd);
+        rows.forEach(function(r){
+          var b=el('button','todo-row');b.type='button';b.appendChild(el('span','ti',r.icon));
+          var tt=el('span','tt',r.text);if(r.sub)tt.appendChild(el('small',null,r.sub));b.appendChild(tt);
+          b.appendChild(el('span','ta',r.act));b.onclick=r.fn;card.appendChild(b);
+        });
+        box.appendChild(card);
+      }
+      /* แถบ 14 วันข้างหน้า: แตะวันเพื่อเปิดแผ่นรายวัน */
+      function renderStrip(){
+        var box=document.getElementById('stripArea');if(!box)return;box.innerHTML='';if(!HOME_DATA)return;
+        var by={};HOME_DATA.data.forEach(function(s){if(s.dateKey)(by[s.dateKey]=by[s.dateKey]||[]).push(s);});
+        var head=el('div','row-head');var t=el('p','sec-title');t.innerHTML=ic('calendar',18)+' 14 วันข้างหน้า';head.appendChild(t);
+        var more=el('button','link-btn','ดูทั้งเดือน ›');more.type='button';more.onclick=function(){showTab('cal');};head.appendChild(more);box.appendChild(head);
+        var strip=el('div','strip'),d0=new Date();d0.setHours(0,0,0,0);
+        for(var i=0;i<14;i++){
+          var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i),k=isoKey(d),items=(by[k]||[]).slice().sort(function(a,b){return a.startMs-b.startMs;});
+          var bad=items.some(function(s){return s.isError;}),we=d.getDay()===0||d.getDay()===6;
+          var b=el('button','sd'+(items.length?' has':'')+(i===0?' today':'')+(bad?' flag':'')+(we?' we':''));b.type='button';
+          b.setAttribute('aria-label',d.getDate()+' '+THAI_MON[d.getMonth()]+(items.length?' มี '+items.length+' เวร':' ไม่มีเวร'));
+          b.appendChild(el('span','w',i===0?'วันนี้':['อา','จ','อ','พ','พฤ','ศ','ส'][d.getDay()]));
+          b.appendChild(el('span','n',String(d.getDate())));
+          var dots=el('span','dots');items.slice(0,3).forEach(function(s){dots.appendChild(el('i','dot tod-'+todMeta(s.start,s.note).key));});
+          if(items.length>3)dots.appendChild(el('i','more','+'+(items.length-3)));b.appendChild(dots);
+          b.onclick=(function(key,list){return function(){openDay(key,list);};})(k,items);
+          strip.appendChild(b);
+        }
+        box.appendChild(strip);
+      }
+      /* รายได้รอบเงินเดือนนี้ (16–15, Portable4 เช้า/บ่ายคิดตามเดือนปฏิทินก่อนหน้า) */
+      function renderIncome(){
+        var box=document.getElementById('incomeArea');if(!box)return;box.innerHTML='';if(!HOME_DATA)return;
+        var r=homeRange(),now=Date.now(),all=payMonthAgg(HOME_DATA.data,r.py,r.pm);
+        var done=payMonthAgg(HOME_DATA.data.filter(function(s){return (s.endMs||s.startMs)<=now;}),r.py,r.pm);
+        var lo=new Date(r.py,r.pm-1,16),hi=new Date(r.py,r.pm,15);
+        var c=el('div','card income');c.setAttribute('role','button');c.tabIndex=0;c.onclick=function(){showTab('me');};
+        var top=el('div','inc-top'),l=el('div');l.appendChild(el('div','inc-lab','รอบเงินเดือนนี้ · '+lo.getDate()+' '+THAI_MON[lo.getMonth()]+' – '+hi.getDate()+' '+THAI_MON[hi.getMonth()]));
+        l.appendChild(el('div','inc-big',all.fee.toLocaleString()+'฿'));top.appendChild(l);
+        var cnt=el('div','inc-cnt');cnt.appendChild(el('b',null,String(all.count)));cnt.appendChild(document.createTextNode('เวร'));top.appendChild(cnt);c.appendChild(top);
+        var bar=el('div','inc-bar'),fill=el('i');fill.style.width=(all.fee?Math.round(done.fee/all.fee*100):0)+'%';bar.appendChild(fill);c.appendChild(bar);
+        var note=el('div','inc-note');note.appendChild(el('span',null,'ผ่านมาแล้ว '+done.fee.toLocaleString()+'฿ ('+done.count+' เวร)'));note.appendChild(el('span',null,'ย้อนหลัง ›'));c.appendChild(note);
+        box.appendChild(c);
       }
       /* ===== หน้าแรก: เวรของฉัน (ข้างหน้า 45 วัน / เดือนนี้ / เดือนหน้า / รอบเงินเดือน 16–15) ===== */
       function mineRange(r){
@@ -1119,6 +1238,7 @@
       function loadMine(r){
         if(!AUTH)return;
         MINE=r;OTHER_SHOWN=false;setMineHead(r);
+        if(r==='ahead'&&HOME_DATA&&!HOME_DATA.cachedAt&&Date.now()-HOME_DATA.at<120000){++MINE_REQ;setBusy(false);document.getElementById('swapArea').style.display='none';showMine(aheadOf({success:true,data:HOME_DATA.data,warnings:[]}),null);return;}
         document.getElementById('swapArea').style.display='none';
         document.getElementById('warnArea').innerHTML='';
         document.getElementById('resultArea').style.display='none';
@@ -1153,7 +1273,7 @@
       function loadShiftCache(){try{var c=JSON.parse(localStorage.getItem('tc_cache_v1')||'null');return c&&AUTH&&c.name===AUTH.name?c:null;}catch(e){return null;}}
       function renderHeroFrom(area,data,cachedAt){
         var now=Date.now();
-        var up=data.filter(function(s){return s.startMs>now&&!s.isError;}).sort(function(a,b){return a.startMs-b.startMs;});
+        var up=data.filter(function(s){return s.startMs>now;}).sort(function(a,b){return a.startMs-b.startMs;});
         if(!up.length)return;
         area.appendChild(renderHero(up[0]));
         if(cachedAt){var d=new Date(cachedAt);area.appendChild(el('p','sub-note','ข้อมูลล่าสุดเมื่อ '+d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+' (ออฟไลน์)'));}
@@ -1168,6 +1288,7 @@
         d.appendChild(el('div','hd',meta.emoji+' '+s.note));
         d.appendChild(el('div','hm',(s.dateLabel||s.date)+' · '+s.start+'-'+s.end));
         var hc=el('div','hcount');hc.innerHTML=ic('hourglass',14)+' '+when;d.appendChild(hc);
+        if(s.isError){var hw=el('div','hwarn');hw.innerHTML=ic('warn',14);hw.appendChild(document.createTextNode(' '+String(s.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));d.appendChild(hw);}
         d.appendChild(el('div','hfee',Number(s.fee).toLocaleString()+'฿'));
         return d;
       }
@@ -1444,7 +1565,7 @@
         mine.forEach(function(r){r._in=false;((r.status==='เสนอ'||r.status==='ตกลง')?active:closed).push(r);});
         function newest(a,b){return (b.timeMs||0)-(a.timeMs||0);}
         active.sort(newest);closed.sort(newest);
-        updateReqBadge(waiting.length);lastPendingIn=waiting.length;   // ให้การแจ้ง "คำขอใหม่" นับต่อจากรายการล่าสุด
+        updateReqBadge(waiting.length);lastPendingIn=waiting.length;renderTodo();   // ให้การแจ้ง "คำขอใหม่" นับต่อจากรายการล่าสุด
         var s1=el('p','sec-title');s1.innerHTML=ic('inboxIn',18)+' รอคุณตอบ ('+waiting.length+')';area.appendChild(s1);
         if(!waiting.length)area.appendChild(el('div','req-empty','ไม่มีคำขอที่รอคุณตอบ ✨'));
         waiting.forEach(function(r){area.appendChild(reqCard(r));});
@@ -1594,8 +1715,8 @@
         }
       }
       function isoKey(d){return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
-      function openDay(key){
-        var p=key.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),items=CAL_DAYS[key]||[],now=Date.now();
+      function openDay(key,list){
+        var p=key.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),items=list||CAL_DAYS[key]||[],now=Date.now();
         document.getElementById('dayTitle').textContent=THAI_WD_FULL[d.getDay()]+'ที่ '+d.getDate()+' '+THAI_MON[d.getMonth()]+' '+(d.getFullYear()+543);
         var body=document.getElementById('dayBody');body.innerHTML='';
         if(!items.length)body.appendChild(emptyState('🌤️','ไม่มีเวรวันนี้'));
@@ -1730,12 +1851,12 @@
           if(openId&&res.threads){res.threads.forEach(function(t){if(t.reqId===openId)u-=t.unread;});if(u<0)u=0;}
           updateChatBadge(u);
           if(notifInit&&u>lastUnread)toast('💬 มีข้อความแชทใหม่ ('+u+')');
-          notifInit=true;lastUnread=u;
+          notifInit=true;lastUnread=u;renderTodo();
           var sc=document.getElementById('sc-chat');if(sc&&sc.classList.contains('on'))renderChatList(res.threads||[]);
           if(typeof res.pendingIn==='number'){   // คำขอแลกเวรที่รอฉันตอบ (เซิร์ฟเวอร์ ≥ v7)
             updateReqBadge(res.pendingIn);
             if(lastPendingIn>=0&&res.pendingIn>lastPendingIn){toast('📨 มีคำขอแลกเวรใหม่');var sr=document.getElementById('sc-req');if(sr&&sr.classList.contains('on'))loadMyRequests();}
-            lastPendingIn=res.pendingIn;
+            lastPendingIn=res.pendingIn;renderTodo();
           }
           scheduleNotif();
         }).withFailureHandler(function(){notifBackoff=Math.min(notifBackoff+1,4);scheduleNotif();}).poll(AUTH,pollVer);

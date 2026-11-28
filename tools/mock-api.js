@@ -60,7 +60,7 @@
     }
     if (fn === 'poll') {
       var pend = window.__reqStore.filter(function (x) { return x.partner === ME && x.status === 'เสนอ'; }).length;
-      return Promise.resolve({ success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 0, threads: [], pendingIn: pend } });
+      return Promise.resolve({ success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 2, threads: [], pendingIn: pend } });
     }
     return Promise.resolve({ success: true, data: [], unchanged: true, mine: [], incoming: [] });
   };
