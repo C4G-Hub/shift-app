@@ -418,6 +418,42 @@
       .upd-bar button{background:linear-gradient(135deg,var(--grad-1),var(--grad-2));color:#fff;border:none;border-radius:999px;padding:8px 16px;
                       font:inherit;font-weight:700;cursor:pointer;min-height:40px}
       .upd-bar button:disabled{opacity:.6}
+      /* ===== เฟส 4: หน้าแรก "เวรของฉัน" + อ่านง่ายกดง่าย ===== */
+      .mine-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 8px}
+      .mine-head .sec-title{margin:0}
+      .mine-asof{font-size:12.5px;color:var(--muted);white-space:nowrap}
+      .mine-seg{margin-bottom:6px}
+      .mine-seg .seg-b{min-height:44px;font-size:13.5px;padding:8px 2px;white-space:nowrap}
+      .mine-range{font-size:13px;color:var(--muted);margin:0 2px 12px}
+      .other-search{padding:0;overflow:hidden}
+      .other-search summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;
+                            min-height:52px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+      .other-search summary::-webkit-details-marker{display:none}
+      .other-search .chev{color:var(--muted);transition:transform .2s}
+      .other-search[open] .chev{transform:rotate(180deg)}
+      .other-search .other-body{padding:0 16px 16px}
+      .grid2>*{min-width:0}                          /* ช่องวันที่สองช่องไม่ล้นขอบการ์ด */
+      /* อ่านง่าย: ค่าเวรใช้สีตัวอักษรหลัก (สีส้ม/เหลืองบนพื้นครีมอ่านยาก), ป้ายเล็กไม่ต่ำกว่า 12.5px */
+      .stub-fee{color:var(--ink)}
+      .stub-unit{color:var(--muted);font-size:12.5px;opacity:1}
+      .stub-tod{font-size:12.5px}
+      .chip{font-size:12.5px}
+      .tab{font-size:12.5px}
+      .bars .bl{font-size:12.5px}.bars .bv{font-size:12.5px;color:var(--muted)}
+      .thread .ttime{font-size:12.5px;color:var(--muted)}
+      .bub .bt{font-size:12px}
+      .login-note{font-size:12.5px}
+      .chat-input input{font-size:16px}               /* 16px: iPhone ไม่ซูมหน้าจอตอนแตะช่องพิมพ์ */
+      .modal-x{width:44px;height:44px}
+      .ab-btn{width:44px;height:44px}
+      .pin-eye{min-width:44px;min-height:44px;justify-content:center}
+      .name-chip{min-height:36px}
+      :root{--green:#15803d}                          /* ชิปเขียว/ปุ่มตกลง ผ่าน AA (เดิม 3.1:1) */
+      :root[data-theme="dark"]{--green:#34d399}
+      button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+      @media (prefers-reduced-motion:reduce){
+        *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+      }
     </style>
   </head>
   <body>
@@ -465,23 +501,17 @@
       <div class="wrap">
         <div id="homeTip"></div>
         <div id="heroArea"></div>
-        <div class="card">
-          <p class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5s8 2.5 8 6.5"/></svg> ชื่อพนักงาน</p>
-          <input type="text" id="empName" class="inp" placeholder="เช่น พงศธร">
-          <div id="recentNames" class="recent"></div>
-          <div class="grid2" style="margin-top:12px">
-            <div>
-              <p class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> ตั้งแต่</p>
-              <input type="text" id="startDate" class="inp" placeholder="วว/ดด/ปปปป">
-            </div>
-            <div>
-              <p class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> ถึง</p>
-              <input type="text" id="endDate" class="inp" placeholder="วว/ดด/ปปปป">
-            </div>
-          </div>
-          <button id="btnSearch" class="btn btn-primary" onclick="searchData()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg> ค้นหาเวร</button>
+        <div class="mine-head">
+          <p class="sec-title" id="mineTitle">📅 เวรของฉัน</p>
+          <span class="mine-asof" id="mineAsOf"></span>
         </div>
-
+        <div class="seg mine-seg" id="mineSeg">
+          <button type="button" class="seg-b active" data-r="ahead" onclick="loadMine('ahead')">ข้างหน้า</button>
+          <button type="button" class="seg-b" data-r="month" onclick="loadMine('month')">เดือนนี้</button>
+          <button type="button" class="seg-b" data-r="next" onclick="loadMine('next')">เดือนหน้า</button>
+          <button type="button" class="seg-b" data-r="cycle" onclick="loadMine('cycle')">รอบเงินเดือน</button>
+        </div>
+        <p class="mine-range" id="mineRange"></p>
         <div id="loading" style="display:none" class="loading"><div class="spin"></div><p style="margin-top:12px">กำลังค้นหาข้อมูล...</p></div>
         <div id="warnArea"></div>
         <div id="resultArea" style="display:none"></div>
@@ -490,6 +520,25 @@
           <div id="swapBody"></div>
           <p class="sub-note">ℹ️ ระบบเสนอรายชื่อเท่านั้น ไม่ได้แก้ตารางจริง — โปรดยืนยันกับเจ้าของเวรเอง</p>
         </div>
+        <details class="card other-search" id="otherSearch">
+          <summary><span>🔍 ดูเวรคนอื่น / เลือกช่วงวันเอง</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <div class="other-body">
+            <p class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5s8 2.5 8 6.5"/></svg> ชื่อพนักงาน</p>
+            <input type="text" id="empName" class="inp" placeholder="เช่น พงศธร">
+            <div id="recentNames" class="recent"></div>
+            <div class="grid2" style="margin-top:12px">
+              <div>
+                <p class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> ตั้งแต่</p>
+                <input type="text" id="startDate" class="inp" placeholder="วว/ดด/ปปปป">
+              </div>
+              <div>
+                <p class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> ถึง</p>
+                <input type="text" id="endDate" class="inp" placeholder="วว/ดด/ปปปป">
+              </div>
+            </div>
+            <button id="btnSearch" class="btn btn-primary" onclick="searchData()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg> ค้นหาเวร</button>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -658,6 +707,7 @@
       var THAI_WEEKDAYS=['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
       var THAI_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
       var currentShiftData=[], inFlight=false, dashLoaded=false, currentIsSelf=true;
+      var MINE='ahead', MINE_REQ=0, OTHER_SHOWN=false;   // หน้าแรก: ช่วงที่เลือกของ "เวรของฉัน" / กำลังแสดงผลค้นหาคนอื่นอยู่
       var AUTH=null;   // {v:2, name, t: กุญแจประจำเครื่อง, admin} — ไม่เก็บ PIN ในเครื่อง
 
       /* ===== ช่วงเวลา (time-of-day) ===== */
@@ -918,16 +968,71 @@
         var sk=el('div','skel');sk.style.height='92px';sk.style.borderRadius='20px';sk.style.marginBottom='14px';
         area.innerHTML='';area.appendChild(sk);
         var today=new Date(),end=new Date(today.getFullYear(),today.getMonth(),today.getDate()+45);
+        var mineHere=(MINE==='ahead'&&!OTHER_SHOWN), req=++MINE_REQ;   // รายการ "ข้างหน้า" ใช้คำตอบเดียวกับการ์ดนี้ ไม่ต้องขอซ้ำ
+        if(mineHere){setMineHead('ahead');setBusy(true);}
         google.script.run
           .withSuccessHandler(function(res){
             area.innerHTML='';
             if(res&&res.success&&res.data)saveShiftCache(res.data);
+            if(mineHere&&req===MINE_REQ){setBusy(false);showMine(res,null);}
             if(!res||!res.success||!res.data||!res.data.length)return;
             renderHeroFrom(area,res.data,null);
           })
-          .withFailureHandler(function(){area.innerHTML='';var c=loadShiftCache();if(c)renderHeroFrom(area,c.data,c.at);})
+          .withFailureHandler(function(err){area.innerHTML='';var c=loadShiftCache();if(c)renderHeroFrom(area,c.data,c.at);
+            if(mineHere&&req===MINE_REQ){setBusy(false);showMineFailed(err,c);}})
           .searchShiftsWeb(AUTH.name,fmtSrv(today),fmtSrv(end),AUTH);
       }
+      /* ===== หน้าแรก: เวรของฉัน (ข้างหน้า 45 วัน / เดือนนี้ / เดือนหน้า / รอบเงินเดือน 16–15) ===== */
+      function mineRange(r){
+        var t=new Date();t.setHours(0,0,0,0);var y=t.getFullYear(),m=t.getMonth(),d=t.getDate(),a,b;
+        if(r==='month'){a=new Date(y,m,1);b=new Date(y,m+1,0);}
+        else if(r==='next'){a=new Date(y,m+1,1);b=new Date(y,m+2,0);}
+        else if(r==='cycle'){if(d>=16){a=new Date(y,m,16);b=new Date(y,m+1,15);}else{a=new Date(y,m-1,16);b=new Date(y,m,15);}}
+        else{a=t;b=new Date(y,m,d+45);}
+        return {a:a,b:b};
+      }
+      function fmtThaiShort(d){return d.getDate()+' '+THAI_MON[d.getMonth()];}
+      function setMineHead(r,title){
+        var seg=document.querySelectorAll('#mineSeg .seg-b');
+        for(var i=0;i<seg.length;i++){var on=!title&&seg[i].getAttribute('data-r')===r;seg[i].classList.toggle('active',on);seg[i].setAttribute('aria-pressed',on?'true':'false');}
+        document.getElementById('mineTitle').textContent=title||'📅 เวรของฉัน';
+        var rg=mineRange(r),txt=title?'':fmtThaiShort(rg.a)+' – '+fmtThaiShort(rg.b)+' '+(rg.b.getFullYear()+543);
+        if(!title&&r==='cycle')txt='รอบเงินเดือน '+txt;
+        document.getElementById('mineRange').textContent=txt;
+        document.getElementById('mineAsOf').textContent='';
+      }
+      function loadMine(r){
+        if(!AUTH)return;
+        MINE=r;OTHER_SHOWN=false;setMineHead(r);
+        document.getElementById('swapArea').style.display='none';
+        document.getElementById('warnArea').innerHTML='';
+        document.getElementById('resultArea').style.display='none';
+        var rg=mineRange(r),req=++MINE_REQ;
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler(function(res){if(req!==MINE_REQ)return;setBusy(false);showMine(res,null);})
+          .withFailureHandler(function(err){if(req!==MINE_REQ)return;setBusy(false);showMineFailed(err,r==='ahead'?loadShiftCache():null);})
+          .searchShiftsWeb(AUTH.name,fmtSrv(rg.a),fmtSrv(rg.b),AUTH);
+      }
+      function showMine(res,cachedAt){
+        var area=document.getElementById('resultArea');
+        if(res&&res.authRequired)return;   // ส่วนกลางจัดการการหมดอายุของการเข้าสู่ระบบ
+        if(res&&res.success){currentIsSelf=true;renderResults(res.data,res.totalFee,res.warnings);}
+        else{currentShiftData=[];area.innerHTML='';area.style.display='block';area.appendChild(emptyState('🌤️','ไม่มีเวรในช่วงนี้'));}
+        var asof=document.getElementById('mineAsOf');
+        if(cachedAt){var d=new Date(cachedAt);asof.textContent='ข้อมูลเมื่อ '+d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+        else if(res&&res.dataAsOf){var t=new Date(res.dataAsOf);asof.textContent='อัปเดต '+pad2(t.getHours())+':'+pad2(t.getMinutes());}
+      }
+      function showMineFailed(err,cache){
+        if(cache&&cache.data&&cache.data.length){
+          var fee=0;cache.data.forEach(function(s){fee+=Number(s.fee)||0;});
+          showMine({success:true,data:cache.data,totalFee:fee,warnings:[]},cache.at);return;
+        }
+        var area=document.getElementById('resultArea');area.innerHTML='';area.style.display='block';
+        area.appendChild(emptyState('⚠️','โหลดเวรไม่สำเร็จ'+(err&&err.message?': '+err.message:'')));
+      }
+      function pad2(n){return (n<10?'0':'')+n;}
+
       /* เก็บเวรของฉันไว้ดูตอนออฟไลน์ (เฉพาะในเครื่องนี้) */
       function saveShiftCache(data){try{localStorage.setItem('tc_cache_v1',JSON.stringify({at:Date.now(),name:AUTH&&AUTH.name,data:data}));}catch(e){}}
       function loadShiftCache(){try{var c=JSON.parse(localStorage.getItem('tc_cache_v1')||'null');return c&&AUTH&&c.name===AUTH.name?c:null;}catch(e){return null;}}
@@ -1070,12 +1175,16 @@
         if((start&&isNaN(sd))||(end&&isNaN(ed))){toast('รูปแบบวันที่ไม่ถูกต้อง (วว/ดด/ปปปป)');return;}
         if(sd&&ed&&sd>ed){toast('"ตั้งแต่" ต้องไม่เกิน "ถึง"');return;}
         setBusy(true);
+        var req=++MINE_REQ;
         document.getElementById('resultArea').style.display='none';
         document.getElementById('swapArea').style.display='none';
         document.getElementById('warnArea').innerHTML='';
         google.script.run
-          .withSuccessHandler(function(res){setBusy(false);
-            if(res&&res.success){currentIsSelf=(res.isSelf!==false);renderResults(res.data,res.totalFee,res.warnings);saveRecent(name);}
+          .withSuccessHandler(function(res){if(req!==MINE_REQ)return;setBusy(false);
+            if(res&&res.success){currentIsSelf=(res.isSelf!==false);OTHER_SHOWN=true;
+              setMineHead(MINE,(currentIsSelf?'📅 เวรของฉัน':'🔍 เวรของ '+name)+(start||end?' · '+(start||'…')+' – '+(end||'…'):''));
+              renderResults(res.data,res.totalFee,res.warnings);saveRecent(name);
+              document.getElementById('mineTitle').scrollIntoView({behavior:'smooth',block:'start'});}
             else{toast(res&&res.message?res.message:'ไม่พบข้อมูล');}})
           .withFailureHandler(function(err){setBusy(false);toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .searchShiftsWeb(name,start,end,AUTH);
@@ -1098,7 +1207,7 @@
         data.forEach(function(row,idx){
           var meta=todMeta(row.start,row.note);
           var c=el('div','ticket tod-'+meta.key+(row.isError?' err':''));
-          c.style.animationDelay=(idx*0.04)+'s';
+          c.style.animationDelay=(Math.min(idx,8)*0.03)+'s';
           c.appendChild(el('div','bar'));
           var body=el('div','body');
           var wd=isFinite(row.startMs)?['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][new Date(row.startMs).getDay()]:'';
@@ -1108,7 +1217,7 @@
           body.appendChild(el('div','t-time','⏰ '+row.start+' - '+row.end));
           if(row.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(row.status).replace(/⚠️\s*/g,'')));body.appendChild(al);}
           else body.appendChild(el('span','status-chip st-ok',row.status));
-          if(currentIsSelf){
+          if(currentIsSelf&&!(row.startMs<=Date.now())){   // เวรที่เริ่มแล้วแลกไม่ได้ (เซิร์ฟเวอร์ก็ปฏิเสธ)
             var btn=el('button',row.isError?'mini-btn':'mini-btn2');btn.innerHTML=ic('swap',16)+' '+(row.isError?'หาคนแลกเวร':'อยากแลกเวรนี้');
             btn.onclick=(function(i){return function(){findSwap(i);};})(idx);
             body.appendChild(btn);
@@ -1133,7 +1242,7 @@
 
       function findSwap(idx){
         var row=currentShiftData[idx];
-        var name=document.getElementById('empName').value.trim();
+        var name=(AUTH&&AUTH.name)||document.getElementById('empName').value.trim();
         var area=document.getElementById('swapArea'),body=document.getElementById('swapBody');
         area.style.display='block';
         document.getElementById('swapHead').textContent='ผู้แลกเวร: '+row.note;
@@ -1184,7 +1293,7 @@
       function openLink(url){try{var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){try{window.open(url,'_blank');}catch(e2){}}}
 
       function logSwap(c){
-        var req={requester:document.getElementById('empName').value.trim(),partner:c.name,
+        var req={requester:(AUTH&&AUTH.name)||document.getElementById('empName').value.trim(),partner:c.name,
           giveNote:c.give.note,giveDate:c.give.dateLabel,
           takeSummary:(c.takes&&c.takes.length)?c.takes.map(function(t){return t.note+' ('+t.dateLabel+')';}).join(' + '):'(ฝากทางเดียว)',
           feeGive:c.feeGive,feeTake:c.feeTake,swapType:c.swapTypeLabel,
