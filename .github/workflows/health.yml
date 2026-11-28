@@ -1,0 +1,97 @@
+# Checks the shift-app backend every 15 minutes. If it stays unhealthy for two checks a minute apart,
+# the run fails (GitHub e-mails the repo owner) and an issue labelled "health-alert" is opened.
+# The issue is closed automatically when the backend is healthy again.
+# A monthly heartbeat commit keeps GitHub from disabling this schedule (public repos lose scheduled
+# workflows after 60 days without activity).
+name: Health check
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'   # every 15 minutes (UTC)
+    - cron: '17 3 1 * *'           # monthly heartbeat
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+env:
+  # Same list as ENDPOINTS in config.js (primary first). Health URLs carry no personal data.
+  ENDPOINTS: >-
+    https://script.google.com/macros/s/AKfycbxFoz_BzLcsiisAVFFgXizsa4gbzAmV57ZI40RS2f7C9IxagP6Pf2VH8InOm37C-UKC/exec
+
+jobs:
+  check:
+    if: github.event.schedule != '17 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      healthy: ${{ steps.chk.outputs.healthy }}
+      report: ${{ steps.chk.outputs.report }}
+    steps:
+      - name: Check endpoints (two strikes)
+        id: chk
+        run: |
+          check() {
+            local url="$1"
+            local code body
+            code=$(curl -sL --max-time 40 -o body.json -w '%{http_code}' "$url?health=1" || echo 000)
+            body=$(head -c 300 body.json 2>/dev/null | tr -d '\n')
+            if [ "$code" = "200" ] && grep -q '"ok":true' body.json; then echo "OK"; else echo "FAIL ($code) ${body:0:120}"; fi
+          }
+          healthy=false
+          report=""
+          for url in $ENDPOINTS; do
+            r=$(check "$url")
+            if [ "${r%% *}" != "OK" ]; then sleep 60; r=$(check "$url"); fi
+            report="$report- ${url:0:60}…: $r"$'\n'
+            if [ "${r%% *}" = "OK" ]; then healthy=true; fi
+          done
+          echo "$report"
+          echo "healthy=$healthy" >> "$GITHUB_OUTPUT"
+          { echo "report<<EOF"; echo "$report"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Open or close the alert issue
+        uses: actions/github-script@v7
+        env:
+          HEALTHY: ${{ steps.chk.outputs.healthy }}
+          REPORT: ${{ steps.chk.outputs.report }}
+        with:
+          script: |
+            const healthy = process.env.HEALTHY === 'true';
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: 'health-alert' });
+            const now = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
+            if (!healthy && open.data.length === 0) {
+              await github.rest.issues.create({ owner, repo, labels: ['health-alert'],
+                title: '🚨 ระบบตารางเวรไม่ตอบ (health check)',
+                body: `ตรวจเมื่อ ${now}\n\n${process.env.REPORT}\nดูขั้นตอนกู้ระบบใน RUNBOOK (backend/docs/RUNBOOK.md)` });
+            } else if (healthy) {
+              for (const i of open.data) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: `✅ กลับมาใช้งานได้แล้ว (${now})` });
+                await github.rest.issues.update({ owner, repo, issue_number: i.number, state: 'closed' });
+              }
+            }
+
+      - name: Fail the run when unhealthy (sends GitHub's failure e-mail)
+        if: steps.chk.outputs.healthy != 'true'
+        run: exit 1
+
+  heartbeat:
+    if: github.event.schedule == '17 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit monthly heartbeat
+        run: |
+          mkdir -p .github
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/heartbeat.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/heartbeat.txt
+          git commit -m "chore: monthly heartbeat (keeps scheduled health checks enabled)"
+          git push
