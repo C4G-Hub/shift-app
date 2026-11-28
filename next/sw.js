@@ -11,11 +11,11 @@
  *    caches named with this app's prefix are ever deleted.
  *  - Emergency rollback: replace this file with one that unregisters itself (see backend/docs/RUNBOOK.md).
  * ===================================================================== */
-const VERSION = '2026.11.28-next2';
+const VERSION = '2026.11.28-next3';
 const PREFIX = 'tc-' + new URL('./', self.location).pathname.replace(/[^a-z0-9]+/gi, '-');   // e.g. tc--shift-app-next-
 const CACHE = PREFIX + VERSION;
 const SHELL = ['./', './config.js', './js/net.js', './manifest.webmanifest',
-  '../icons/icon-192.png', '../icons/icon-512.png', '../icons/favicon-32.png', '../icon180.png'];
+  '../icons/icon-192.png', '../icons/icon-512.png', '../icons/favicon-32.png', '../icons/apple-touch-180.png'];
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 const TIMEOUT_MS = 3000;
 

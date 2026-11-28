@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#b02a5b">
+    <meta name="theme-color" content="#7f80e6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="เวรรังสีจุฬาฯ">
-    <link rel="apple-touch-icon" href="../icon180.png">
+    <link rel="apple-touch-icon" href="../icons/apple-touch-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://script.google.com">
@@ -17,24 +17,52 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" crossorigin="anonymous">
     <style>
+      /* ธีม "ฟ้าพาสเทล": ลาเวนเดอร์ · ชมพู · มิ้นต์ + ประกายดาว (ออกแบบเอง) — ค่าที่ใช้กับตัวอักษรผ่าน AA ทุกตัว */
       :root{
-        --teal:#d6336c; --teal-d:#b02a5b; --teal-l:#ffe3ec; --redcross:#e03131;
-        --brand:#d6336c; --brand-d:#b02a5b; --brand-l:#ffe3ec; --grad-1:#b02a5b; --grad-2:#e64980;
-        --bg:#f2f4f8; --card:#ffffff; --card-2:#f7f9fc; --ink:#0f172a; --muted:#64748b; --faint:#94a3b8; --line:#e6eaf1;
-        --nav-bg:rgba(255,255,255,.82);
+        --teal:#d6337f; --teal-d:#a3155a; --teal-l:#ffe6f2; --redcross:#e03131;
+        --brand:#d6337f; --brand-d:#a3155a; --brand-l:#ffe6f2; --grad-1:#db2777; --grad-2:#9b4fd8;
+        --mint:#5fdcbd; --mint-d:#0f766e; --mint-l:#dafaf1; --lav:#b9b4ff; --lav-l:#efebff;
+        --bg:#f8f5ff; --card:#ffffff; --card-2:#faf6ff; --ink:#2b2040; --muted:#5b4d75; --faint:#a497bd; --line:#ece3f7;
+        --nav-bg:rgba(255,255,255,.80);
         --danger:#dc2626; --danger-bg:#fef2f2; --amber:#b45309; --amber-bg:#fffbeb;
         --green:#16a34a; --green-bg:#ecfdf5; --blue:#2563eb; --blue-bg:#eff6ff; --violet:#7c3aed; --violet-bg:#f5f3ff;
-        --shadow:0 2px 6px rgba(15,23,42,.05),0 10px 22px rgba(15,23,42,.07);
-        --shadow-lg:0 10px 24px rgba(176,42,91,.18),0 18px 40px rgba(15,23,42,.10);
+        --shadow:0 2px 6px rgba(91,60,160,.06),0 10px 24px rgba(91,60,160,.09);
+        --shadow-lg:0 10px 24px rgba(214,51,127,.16),0 18px 40px rgba(91,60,160,.12);
         --r:18px; --r-sm:12px; --ac:#0d9488; --acbg:var(--card);
+        --page:radial-gradient(900px 520px at 105% -8%,rgba(255,198,226,.55),transparent 60%),
+               radial-gradient(760px 520px at -12% 38%,rgba(190,244,228,.5),transparent 60%),
+               radial-gradient(900px 600px at 50% 112%,rgba(207,200,255,.45),transparent 62%),#f8f5ff;
+        --sky-top:#7f80e6;
+        --ab-bg:linear-gradient(120deg,#c9d0ff 0%,#ecc8ff 38%,#ffc9e2 70%,#c6f4e7 100%);
+        --ab-ink:#2b2040; --ab-chip:rgba(255,255,255,.62);
+        --hero-bg:linear-gradient(135deg,#ffd3e7 0%,#e9d7ff 55%,#cdf5e9 100%);
+        --metric-bg:linear-gradient(135deg,#d4f6ec 0%,#e2e2ff 55%,#ffdcee 100%);
+        --hero-ink:#2b2040; --hero-chip:rgba(255,255,255,.72); --hero-fee:#a3155a;
+        --cta:linear-gradient(135deg,var(--grad-1),var(--grad-2)); --cta-shadow:0 6px 16px rgba(214,51,127,.30);
+        --gloss:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));
+        --cloud:rgba(255,255,255,.78);
+        --login-bg:linear-gradient(160deg,#c3cbff,#f1c9f5 30%,#ffc8df 55%,#c8f3e6 80%,#c3cbff);
       }
       :root[data-theme="dark"]{
-        --teal:#f06595; --teal-d:#f783ac; --teal-l:#3a1f2c; --brand:#f06595; --brand-d:#f783ac; --brand-l:#3a1f2c;
-        --bg:#0b1020; --card:#161d31; --card-2:#1c2540; --ink:#e8edf7; --muted:#9aa6bd; --faint:#6b7793; --line:#2a3450;
-        --nav-bg:rgba(16,22,38,.82);
+        --teal:#ff86c2; --teal-d:#ffa8d4; --teal-l:#3e1d3f; --brand:#ff86c2; --brand-d:#ffa8d4; --brand-l:#3e1d3f;
+        --mint:#5fdcbd; --mint-d:#6ee7c8; --mint-l:#123a36; --lav:#a99cff; --lav-l:#2a2357;
+        --bg:#14102a; --card:#1f1940; --card-2:#282150; --ink:#f4effe; --muted:#b9add3; --faint:#7d71a0; --line:#3a3166;
+        --nav-bg:rgba(24,19,50,.84);
         --danger:#f87171; --danger-bg:#2a1416; --amber:#fbbf24; --amber-bg:#2a2210;
         --green:#34d399; --green-bg:#0e2a20; --blue:#60a5fa; --blue-bg:#10243f; --violet:#a78bfa; --violet-bg:#211a38;
         --shadow:0 6px 18px rgba(0,0,0,.4); --shadow-lg:0 12px 34px rgba(0,0,0,.55);
+        --page:radial-gradient(900px 520px at 105% -8%,rgba(214,51,127,.16),transparent 60%),
+               radial-gradient(760px 520px at -12% 38%,rgba(45,180,160,.10),transparent 60%),
+               radial-gradient(900px 600px at 50% 112%,rgba(110,90,230,.16),transparent 62%),#14102a;
+        --sky-top:#0e0b22;
+        --ab-bg:linear-gradient(120deg,#2a2668 0%,#47296f 42%,#6a2a62 72%,#1d4c58 100%);
+        --ab-ink:#ffffff; --ab-chip:rgba(255,255,255,.14);
+        --hero-bg:linear-gradient(135deg,#4a2363 0%,#3a2a72 55%,#1d4a55 100%);
+        --metric-bg:linear-gradient(135deg,#1d4a55 0%,#3a2a72 55%,#5a2559 100%);
+        --hero-ink:#ffffff; --hero-chip:rgba(255,255,255,.16); --hero-fee:#ffc2e0;
+        --gloss:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));
+        --cloud:rgba(255,255,255,.07);
+        --login-bg:linear-gradient(160deg,#1b1640,#352063 30%,#55235a 55%,#163f4a 80%,#1b1640);
       }
       .tod-morning{--ac:#f59e0b;--acbg:#fff8ea}.tod-afternoon{--ac:#fb923c;--acbg:#fff3e8}.tod-evening{--ac:#6366f1;--acbg:#eef0ff}
       .tod-night{--ac:#5b6b8c;--acbg:#eef1f7}.tod-oncall{--ac:#7c3aed;--acbg:#f4efff}.tod-other{--ac:#0d9488;--acbg:#e9fbf6}
@@ -302,13 +330,67 @@
       .dev-meta{font-size:13px;color:var(--muted)}
       .dev-cur{font-size:12px;font-weight:700;color:#15803d;background:#e7f6ec;border-radius:999px;padding:2px 8px;margin-left:6px}
       .dev-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+      /* ===== ธีมฟ้าพาสเทล: ส่วนที่ทับสไตล์เดิม ===== */
+      :root{--spark-a:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'%3E%3Cpath d='M124 19Q126.6 29.4 137 32Q126.6 34.6 124 45Q121.4 34.6 111 32Q121.4 29.4 124 19Z' fill='%23ffffff'/%3E%3Cpath d='M147 65Q148.4 70.6 154 72Q148.4 73.4 147 79Q145.6 73.4 140 72Q145.6 70.6 147 65Z' fill='%23ffffff'/%3E%3Cpath d='M92 11.5Q93.1 15.9 97.5 17Q93.1 18.1 92 22.5Q90.9 18.1 86.5 17Q90.9 15.9 92 11.5Z' fill='%23ff8cc4'/%3E%3Cpath d='M104 57.5Q104.9 61.1 108.5 62Q104.9 62.9 104 66.5Q103.1 62.9 99.5 62Q103.1 61.1 104 57.5Z' fill='%235fdcbd'/%3E%3Cpath d='M64 78C56.4 73.5 60.6 67.9 64 72C67.4 67.9 71.7 73.5 64 78Z' fill='%23ff8cc4' opacity='.9'/%3E%3Ccircle cx='140' cy='10' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='78' cy='42' r='1.6' fill='%23ffffff'/%3E%3Ccircle cx='154' cy='44' r='1.4' fill='%23ffffff'/%3E%3C/svg%3E");--spark-tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath d='M32 30Q34 38 42 40Q34 42 32 50Q30 42 22 40Q30 38 32 30Z' fill='%23ffffff'/%3E%3Cpath d='M182 21.5Q183.3 26.7 188.5 28Q183.3 29.3 182 34.5Q180.7 29.3 175.5 28Q180.7 26.7 182 21.5Z' fill='%23ffffff'/%3E%3Cpath d='M122 106.5Q123.1 110.9 127.5 112Q123.1 113.1 122 117.5Q120.9 113.1 116.5 112Q120.9 110.9 122 106.5Z' fill='%23ff8cc4'/%3E%3Cpath d='M210 141Q212.2 149.8 221 152Q212.2 154.2 210 163Q207.8 154.2 199 152Q207.8 149.8 210 141Z' fill='%23ffffff'/%3E%3Cpath d='M62 185.5Q63.3 190.7 68.5 192Q63.3 193.3 62 198.5Q60.7 193.3 55.5 192Q60.7 190.7 62 185.5Z' fill='%235fdcbd'/%3E%3Cpath d='M152 209.5Q152.9 213.1 156.5 214Q152.9 214.9 152 218.5Q151.1 214.9 147.5 214Q151.1 213.1 152 209.5Z' fill='%23ffffff'/%3E%3Cpath d='M102 174.5C93.5 169.5 98.3 163.3 102 167.8C105.8 163.3 110.5 169.5 102 174.5Z' fill='%23ffffff' opacity='.85'/%3E%3Cpath d='M196 89.6C189.2 85.6 193 80.6 196 84.2C199 80.6 202.8 85.6 196 89.6Z' fill='%23ff8cc4' opacity='.8'/%3E%3Ccircle cx='92' cy='58' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='204' cy='98' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='128' r='1.7' fill='%23ffffff'/%3E%3Ccircle cx='232' cy='220' r='1.6' fill='%23ffffff'/%3E%3C/svg%3E")}
+      body{background:var(--page);background-attachment:fixed}
+      ::selection{background:#ffc9e2;color:#2b2040}
+      @keyframes twinkle{0%,100%{opacity:.95}50%{opacity:.5}}
+      /* แถบหัว: ท้องฟ้าพาสเทล ส่วนบนสุดเข้มขึ้นเล็กน้อยให้นาฬิกาสีขาวของ iPhone อ่านออก */
+      .appbar{color:var(--ab-ink);box-shadow:0 8px 24px rgba(120,90,200,.18);
+              background:linear-gradient(180deg,var(--sky-top) 0,transparent calc(env(safe-area-inset-top) + 16px)),var(--ab-bg)}
+      .appbar::before{content:'';position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:60%;background:var(--gloss);pointer-events:none}
+      .appbar::after{border:none;border-radius:0;right:4px;top:calc(env(safe-area-inset-top) + 2px);width:190px;height:119px;
+                     background:var(--spark-a) no-repeat right top/190px auto;pointer-events:none;animation:twinkle 4.5s ease-in-out infinite}
+      .ab-logo{background:none;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 12px rgba(120,90,200,.22)}
+      .ab-logo svg,.login-logo svg{width:100%;height:100%;display:block}
+      .ab-btn{background:var(--ab-chip);color:var(--ab-ink);display:flex;align-items:center;justify-content:center}
+      .ab-av{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 12px rgba(120,90,200,.22)}
+      /* การ์ดเวรถัดไป + ยอดรวม: พาสเทลมันวาว ตัวอักษรสีเข้ม */
+      .hero,.metric{color:var(--hero-ink);border:1px solid rgba(255,255,255,.7);position:relative;overflow:hidden}
+      :root[data-theme="dark"] .hero,:root[data-theme="dark"] .metric{border-color:rgba(255,255,255,.08)}
+      .hero{background:var(--hero-bg)}
+      .metric{background:var(--metric-bg)}
+      .hero::before,.metric::before{content:'';position:absolute;left:0;right:0;top:0;height:55%;background:var(--gloss);pointer-events:none}
+      .metric>*{position:relative}
+      .hero::after{border:none;border-radius:0;right:2px;top:2px;width:150px;height:94px;background:var(--spark-a) no-repeat right top/150px auto;pointer-events:none}
+      .hero .hcount{background:var(--hero-chip);color:var(--brand-d)}
+      .hero .hfee,.metric .big{color:var(--hero-fee)}
+      /* ปุ่มหลัก ฟองแชท ปุ่มส่ง: ลูกกวาดชมพู-ม่วง มันวาว */
+      .btn-primary,.bub.me,.chat-send{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--cta)}
+      .btn-primary{box-shadow:var(--cta-shadow)}
+      .bars .bk{background:linear-gradient(180deg,#ff9ccb,#b98cf0)}
+      .card,.cc,.thread{border-color:var(--line)}
+      .empty .e{background:var(--lav-l)}
+      .toast{background:#2b2040}
+      .modal{background:rgba(30,20,60,.5)}
+      /* เมนูล่าง */
+      .tabbar{border-top:1px solid rgba(255,255,255,.75);box-shadow:0 -4px 20px rgba(120,90,200,.10)}
+      :root[data-theme="dark"] .tabbar{border-top-color:var(--line)}
+      .tab.active::before{width:28px;background:linear-gradient(90deg,var(--grad-1),var(--grad-2))}
+      .tab.active .e{filter:drop-shadow(0 2px 5px rgba(214,51,127,.35))}
+      /* หน้าเข้าสู่ระบบ: ท้องฟ้า ประกายดาว ก้อนเมฆ */
+      #login{background:var(--login-bg);background-size:300% 300%}
+      #login::before{content:'';position:fixed;inset:0;background:var(--spark-tile) repeat 0 0/240px 240px;pointer-events:none;animation:twinkle 5s ease-in-out infinite}
+      #login::after{content:'';position:fixed;left:0;right:0;bottom:0;height:240px;pointer-events:none;
+        background:radial-gradient(circle 110px at 6% 100%,var(--cloud) 98%,transparent 100%),
+                   radial-gradient(circle 140px at 28% 112%,var(--cloud) 98%,transparent 100%),
+                   radial-gradient(circle 90px at 50% 100%,var(--cloud) 98%,transparent 100%),
+                   radial-gradient(circle 150px at 74% 114%,var(--cloud) 98%,transparent 100%),
+                   radial-gradient(circle 110px at 96% 100%,var(--cloud) 98%,transparent 100%)}
+      .login-card{position:relative;z-index:1;background:rgba(255,255,255,.9);border:1.5px solid rgba(255,255,255,.95);
+                  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(110,80,190,.25)}
+      :root[data-theme="dark"] .login-card{background:rgba(31,25,64,.9);border-color:rgba(255,255,255,.08)}
+      .login-logo{width:88px;height:88px;border-radius:26px;background:none;overflow:hidden;
+                  box-shadow:0 0 0 6px rgba(255,255,255,.85),0 14px 30px rgba(214,51,127,.28)}
+      @media (prefers-reduced-motion:reduce){#login,#login::before,.appbar::after{animation:none}}
     </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="appMark" viewBox="0 0 512 512"><defs><linearGradient id="am-bg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#b6c2ff"/><stop offset=".5" stop-color="#eec3f3"/><stop offset="1" stop-color="#ffb8d6"/></linearGradient><radialGradient id="am-gloss"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="am-tile"><rect width="512" height="512" rx="118"/></clipPath><radialGradient id="am-mint" cx=".1" cy=".95" r=".62"><stop offset="0" stop-color="#a9f2dd"/><stop offset="1" stop-color="#a9f2dd" stop-opacity="0"/></radialGradient><linearGradient id="am-rc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#e03131"/></linearGradient></defs><g clip-path="url(#am-tile)"><rect width="512" height="512" rx="118" fill="url(#am-bg)"/><rect width="512" height="512" fill="url(#am-mint)"/><g fill="#fff" opacity=".8"><circle cx="30" cy="520" r="70"/><circle cx="130" cy="540" r="66"/><circle cx="384" cy="540" r="66"/><circle cx="486" cy="516" r="70"/></g><ellipse cx="170" cy="20" rx="320" ry="160" fill="url(#am-gloss)"/></g><g fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="22" stroke-linecap="round"><path d="M68 258 A188 188 0 0 0 444 258"/><path d="M116 258 A140 140 0 0 0 396 258"/></g><circle cx="256" cy="252" r="140" fill="#7a2f6e" opacity=".14"/><circle cx="256" cy="240" r="138" fill="#fff"/><circle cx="256" cy="240" r="132" fill="none" stroke="#ffd6ea" stroke-width="12"/><path d="M226 152h60v58h58v60h-58v58h-60v-58h-58v-60h58z" fill="url(#am-rc)"/><path d="M226 152h60v14h-60z" fill="#fff" opacity=".28"/><path d="M424 54Q431.6 84.4 462 92Q431.6 99.6 424 130Q416.4 99.6 386 92Q416.4 84.4 424 54Z" fill="#fff"/><path d="M90 84Q94 100 110 104Q94 108 90 124Q86 108 70 104Q86 100 90 84Z" fill="#fff"/><path d="M450 305Q452.6 315.4 463 318Q452.6 320.6 450 331Q447.4 320.6 437 318Q447.4 315.4 450 305Z" fill="#fff"/><path d="M66 318Q68.4 327.6 78 330Q68.4 332.4 66 342Q63.6 332.4 54 330Q63.6 327.6 66 318Z" fill="#ff8cc4"/><circle cx="140" cy="58" r="6" fill="#fff"/></symbol></svg>
     <!-- ===== หน้าเข้าสู่ระบบด้วยรหัส PIN ===== -->
     <div id="login">
       <div class="login-card">
-        <div class="login-logo"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff"/><path d="M20.5 9h7v11h11v7h-11v11h-7V27h-11v-7h11z" fill="#e03131"/></svg></div>
+        <div class="login-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#appMark"/></svg></div>
         <h2>ตารางเวรรังสีการแพทย์</h2>
         <p class="login-sub">รพ.จุฬาลงกรณ์ สภากาชาดไทย</p>
         <p class="login-hi" id="loginHi">ยินดีต้อนรับ 👋</p>
@@ -331,7 +413,7 @@
     <div class="appbar">
       <div class="ab-top">
         <div class="ab-id">
-          <div class="ab-logo"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M20.5 9h7v11h11v7h-11v11h-7V27h-11v-7h11z" fill="#e03131"/></svg></div>
+          <div class="ab-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#appMark"/></svg></div>
           <div><div class="ab-hi" id="abHi">สวัสดี</div><div class="ab-name" id="abName">-</div></div>
         </div>
         <div class="ab-actions">
@@ -683,7 +765,7 @@
       /* ===== โหมดมืด/สว่าง ===== */
       function applyTheme(t){var dark=(t==='dark');document.documentElement.setAttribute('data-theme',dark?'dark':'light');
         try{localStorage.setItem('tc_theme',dark?'dark':'light');}catch(e){}
-        var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',dark?'#0b1020':'#b02a5b');
+        var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',dark?'#14102a':'#7f80e6');
         var tg=document.querySelectorAll('.theme-ic');for(var i=0;i<tg.length;i++)tg[i].innerHTML=ic(dark?'sun':'moon',18);}
       function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
       function initTheme(){var t='light';try{t=localStorage.getItem('tc_theme')||'light';}catch(e){}applyTheme(t);}
