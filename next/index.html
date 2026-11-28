@@ -80,11 +80,21 @@
         --cloud:rgba(255,255,255,.07);
         --login-bg:linear-gradient(160deg,#1b1640,#352063 30%,#55235a 55%,#163f4a 80%,#1b1640);
       }
-      .tod-morning{--ac:#f59e0b;--acbg:#fff8ea}.tod-afternoon{--ac:#fb923c;--acbg:#fff3e8}.tod-evening{--ac:#6366f1;--acbg:#eef0ff}
-      .tod-night{--ac:#5b6b8c;--acbg:#eef1f7}.tod-oncall{--ac:#7c3aed;--acbg:#f4efff}.tod-other{--ac:#0d9488;--acbg:#e9fbf6}
-      :root[data-theme="dark"] .tod-morning{--acbg:#241d0c}:root[data-theme="dark"] .tod-afternoon{--acbg:#251a0e}
-      :root[data-theme="dark"] .tod-evening{--acbg:#161930}:root[data-theme="dark"] .tod-night{--acbg:#151b2c}
-      :root[data-theme="dark"] .tod-oncall{--acbg:#1d1633}:root[data-theme="dark"] .tod-other{--acbg:#0e2420}
+      /* ประเภทเวร 6 แบบ: --ac แถบ/จุด, --acbg พื้นการ์ด, --tx ตัวอักษรป้าย (ผ่าน AA) */
+      .tod-morning{--ac:#F2B200;--acbg:#FFF6D6;--tx:#7A5200}
+      .tod-afternoon{--ac:#FF7043;--acbg:#FFECE5;--tx:#A8350F}
+      .tod-night{--ac:#4C5FD5;--acbg:#ECEEFF;--tx:#3441A6}
+      .tod-clinic{--ac:#10A37F;--acbg:#E1F6EF;--tx:#0A6B53}
+      .tod-oncall{--ac:#A24DE0;--acbg:#F3EAFD;--tx:#6B2AA3}
+      .tod-premium{--ac:#E2589E;--acbg:#FDE8F3;--tx:#9E2166}
+      .tod-other{--ac:#8A93A6;--acbg:#F1F3F7;--tx:#4A5163}
+      :root[data-theme="dark"] .tod-morning{--ac:#FFD24D;--acbg:#2B2410;--tx:#FFD24D}
+      :root[data-theme="dark"] .tod-afternoon{--ac:#FF8A65;--acbg:#2E1A14;--tx:#FF8A65}
+      :root[data-theme="dark"] .tod-night{--ac:#8E9BFF;--acbg:#191C3A;--tx:#8E9BFF}
+      :root[data-theme="dark"] .tod-clinic{--ac:#3DD9AE;--acbg:#0F2A23;--tx:#3DD9AE}
+      :root[data-theme="dark"] .tod-oncall{--ac:#C58BFF;--acbg:#24183A;--tx:#C58BFF}
+      :root[data-theme="dark"] .tod-premium{--ac:#FF85C0;--acbg:#331628;--tx:#FF85C0}
+      :root[data-theme="dark"] .tod-other{--ac:#A7B0C2;--acbg:#1E2235;--tx:#C3CADB}
       *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
       .ic{width:18px;height:18px;flex:none;vertical-align:-3px}
       .pin-wrap{position:relative}
@@ -527,7 +537,6 @@
       .di-fee{font-size:17px;font-weight:700;color:var(--ink);white-space:nowrap}
       .di-time{font-size:13.5px;color:var(--muted);margin-top:3px}
       .tab{font-size:12px}
-      :root[data-theme="dark"] .tod-night{--ac:#94a3c8}   /* จุด/แถบเวรดึกให้เห็นชัดบนพื้นมืด */
       /* ===== เฟส 4: หน้าหลักแบบสรุป ===== */
       .todo{padding:4px 0;overflow:hidden}
       .todo-h{font-size:15px;font-weight:700;padding:10px 16px 4px;color:var(--ink);display:flex;align-items:center;gap:7px}
@@ -593,6 +602,26 @@
       .swap-loading{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
       body.sheet-open{overflow:hidden}
       .toast{z-index:250}                              /* เห็น toast เหนือแผ่นเต็มจอ */
+      /* ===== ป้ายประเภทเวร + แถบสีในปฏิทิน + แผงรายวัน ===== */
+      .type-pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--tx);background:var(--acbg);
+                 border-radius:999px;padding:3px 10px;white-space:nowrap;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent)}
+      .ticket .type-pill,.day-item .type-pill,.pin-card .type-pill{background:var(--card)}
+      .stub .type-pill{margin-top:6px;padding:3px 8px}
+      .evs{display:flex;flex-direction:column;gap:3px;width:78%;align-items:stretch}
+      .ev{display:block;height:6px;border-radius:3px;background:var(--ac);box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+      .evs .more{font-size:11.5px;font-weight:700;font-style:normal;color:var(--muted);text-align:center;line-height:1}
+      .sd .evs{width:70%}
+      .cal-d.sel{box-shadow:inset 0 0 0 2.5px var(--brand),var(--shadow)}
+      .cal-d.sel.flag{box-shadow:inset 0 0 0 2.5px var(--brand),0 0 0 2px var(--danger)}
+      .cal-legend{gap:6px 8px}
+      .cal-legend .type-pill{font-size:12.5px;padding:3px 9px}
+      .cal-legend .flagk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);padding:3px 6px}
+      .cal-day{margin:4px 0 14px}
+      .cal-day .row-head{margin-bottom:10px}
+      .cal-day .cd-sum{font-size:13.5px;color:var(--muted);white-space:nowrap}
+      .day-item .di-top{align-items:center}
+      .day-item .di-note{margin-top:6px}
+      .day-item .alert{margin-top:8px}
     </style>
   </head>
   <body>
@@ -695,16 +724,17 @@
         <div class="card cal-card">
           <div class="cal-grid" id="calGrid"></div>
           <div class="cal-legend" aria-hidden="true">
-            <span><i class="dot tod-morning"></i>เช้า</span><span><i class="dot tod-afternoon"></i>บ่าย</span>
-            <span><i class="dot tod-evening"></i>16:00 ขึ้นไป</span><span><i class="dot tod-night"></i>ดึก</span>
-            <span><i class="dot tod-oncall"></i>On-call</span><span><i class="flag-key"></i>ติดปัญหา</span>
+            <span class="type-pill tod-morning">☀️ เช้า</span><span class="type-pill tod-afternoon">🌆 บ่าย</span><span class="type-pill tod-night">🌙 ดึก</span>
+            <span class="type-pill tod-clinic">🩺 คลินิก</span><span class="type-pill tod-oncall">📟 On-call</span><span class="type-pill tod-premium">💎 Premium</span>
+            <span class="flagk"><i class="flag-key"></i>ติดปัญหา</span>
           </div>
         </div>
+        <div class="cal-day" id="calDay" aria-live="polite"></div>
         <div class="cal-actions">
           <button type="button" class="btn btn-ghost" onclick="calToday()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> เดือนนี้</button>
           <button type="button" class="btn btn-ghost" onclick="loadCal(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 20v-5h-5"/></svg> โหลดใหม่</button>
         </div>
-        <p class="sub-note" style="text-align:center">แตะวันที่เพื่อดูรายละเอียด · ปัดซ้าย/ขวาเพื่อเปลี่ยนเดือน</p>
+        <p class="sub-note" style="text-align:center">แตะวันที่เพื่อดูเวรด้านบน · ปัดซ้าย/ขวาเพื่อเปลี่ยนเดือน</p>
       </div>
     </div>
 
@@ -811,17 +841,11 @@
         <div class="sf-pin" id="swapPin"></div>
         <div class="seg sf-seg" id="swapSeg" style="display:none">
           <button type="button" class="seg-b active" data-f="all" onclick="swapFilter('all')">ทั้งหมด</button>
-          <button type="button" class="seg-b" data-f="swap" onclick="swapFilter('swap')">สลับเวร</button>
-          <button type="button" class="seg-b" data-f="give" onclick="swapFilter('give')">ฝากเวร</button>
+          <button type="button" class="seg-b" data-f="swap" onclick="swapFilter('swap')">แลกเวร</button>
+          <button type="button" class="seg-b" data-f="give" onclick="swapFilter('give')">ยกเวร</button>
         </div>
         <div id="swapList"></div>
         <p class="sub-note" style="text-align:center">ℹ️ ระบบเสนอรายชื่อเท่านั้น ไม่ได้แก้ตารางจริง — ตกลงกันแล้วต้องแก้ตารางกับผู้จัดตาราง</p>
-      </div>
-    </div>
-    <div id="dayModal" class="modal" style="display:none" onclick="if(event.target===this)closeDay()">
-      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
-        <div class="modal-head"><span id="dayTitle"></span><button type="button" class="modal-x" onclick="closeDay()" aria-label="ปิด">✕</button></div>
-        <div id="dayBody"></div>
       </div>
     </div>
     <div id="askModal" class="modal" style="display:none" onclick="if(event.target===this)askDone(false)">
@@ -908,9 +932,21 @@
       var AUTH=null;   // {v:2, name, t: กุญแจประจำเครื่อง, admin} — ไม่เก็บ PIN ในเครื่อง
 
       /* ===== ช่วงเวลา (time-of-day) ===== */
-      var TOD={morning:{e:'☀️',l:'เช้า'},afternoon:{e:'🌤️',l:'บ่าย'},evening:{e:'🌆',l:'บ่าย'},night:{e:'🌙',l:'ดึก'},oncall:{e:'🌗',l:'On-call'},other:{e:'⏰',l:'เวร'}};
-      function todKey(start,note){var h=parseInt((start||'').split(':')[0]);if((note||'').indexOf('On-call')>-1)return 'oncall';if(isNaN(h))return 'other';if(h===0)return 'night';if(h>=16)return 'evening';if(h>=12)return 'afternoon';if(h>=7)return 'morning';return 'other';}
-      function todMeta(start,note){var k=todKey(start,note);var m=TOD[k]||TOD.other;return {key:k,emoji:m.e,label:m.l};}
+      var TOD={morning:{e:'☀️',l:'เช้า'},afternoon:{e:'🌆',l:'บ่าย'},night:{e:'🌙',l:'ดึก'},clinic:{e:'🩺',l:'คลินิก'},oncall:{e:'📟',l:'On-call'},premium:{e:'💎',l:'Premium'},other:{e:'⏰',l:'เวร'}};
+      /** ประเภทเวร 6 แบบจากหมวดตาราง/ชื่อเวร: Premium · คลินิก (General, OR) · On-call · ดึก · บ่าย · เช้า */
+      function shiftType(s){
+        s=s||{};var c=s.category||'',n=String(s.note||''),k;
+        if(c==='Premium'||/^Premium/i.test(n))k='premium';
+        else if(c==='General'||c==='OR'||n.indexOf('คลินิก')>-1)k='clinic';
+        else if(n.indexOf('On-call')>-1)k='oncall';
+        else{var hr=parseInt(String(s.start||'').split(':')[0]);
+          if(isNaN(hr))k='other';else if(hr===0||n.indexOf('(ดึก)')>-1)k='night';else if(hr>=12)k='afternoon';else k='morning';}
+        var m=TOD[k];return {key:k,emoji:m.e,label:m.l};
+      }
+      function todMeta(start,note){return shiftType({start:start,note:note});}
+      function typePill(meta){return el('span','type-pill',meta.emoji+' '+meta.label);}
+      function evBars(items){var b=el('span','evs');items.slice(0,3).forEach(function(s){b.appendChild(el('i','ev tod-'+shiftType(s).key));});
+        if(items.length>3)b.appendChild(el('i','more','+'+(items.length-3)));return b;}
       function greeting(){var h=new Date().getHours();if(h<12)return 'สวัสดีตอนเช้า';if(h<16)return 'สวัสดีตอนบ่าย';if(h<19)return 'สวัสดีตอนเย็น';return 'สวัสดีตอนค่ำ';}
       function initials(name){return ((name||'').trim().charAt(0))||'🧑‍⚕️';}
       function fmtSrv(d){return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();}
@@ -1104,7 +1140,7 @@
           .withFailureHandler(function(err){btn.disabled=false;btn.innerHTML=ic('login',18)+' เข้าสู่ระบบ';toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .login(name,pin,deviceLabel());
       }
-      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
+      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;CAL_SEL=null;HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
       function doChangePin(){
         if(!AUTH){toast('กรุณาเข้าสู่ระบบก่อน');return;}
         var oldp=(document.getElementById('cpOld').value||'').trim();
@@ -1239,9 +1275,8 @@
           b.setAttribute('aria-label',d.getDate()+' '+THAI_MON[d.getMonth()]+(items.length?' มี '+items.length+' เวร':' ไม่มีเวร'));
           b.appendChild(el('span','w',i===0?'วันนี้':['อา','จ','อ','พ','พฤ','ศ','ส'][d.getDay()]));
           b.appendChild(el('span','n',String(d.getDate())));
-          var dots=el('span','dots');items.slice(0,3).forEach(function(s){dots.appendChild(el('i','dot tod-'+todMeta(s.start,s.note).key));});
-          if(items.length>3)dots.appendChild(el('i','more','+'+(items.length-3)));b.appendChild(dots);
-          b.onclick=(function(key,list){return function(){openDay(key,list);};})(k,items);
+          if(items.length)b.appendChild(evBars(items));
+          b.onclick=(function(key){return function(){openCalDay(key);};})(k);
           strip.appendChild(b);
         }
         box.appendChild(strip);
@@ -1326,7 +1361,7 @@
         var a=new Date(s.startMs);a.setHours(0,0,0,0);var b=new Date();b.setHours(0,0,0,0);
         var days=Math.round((a.getTime()-b.getTime())/86400000);
         var when=days<=0?'วันนี้':days===1?'พรุ่งนี้':('อีก '+days+' วัน');
-        var meta=todMeta(s.start,s.note);
+        var meta=shiftType(s);
         var d=el('div','hero');
         var hl=el('div','hl');hl.innerHTML=ic('pin',16)+' เวรถัดไปของคุณ';d.appendChild(hl);
         d.appendChild(el('div','hd',meta.emoji+' '+s.note));
@@ -1486,7 +1521,7 @@
         m.appendChild(left);m.appendChild(right);area.appendChild(m);
 
         data.forEach(function(row,idx){
-          var meta=todMeta(row.start,row.note);
+          var meta=shiftType(row);
           var c=el('div','ticket tod-'+meta.key+(row.isError?' err':''));
           c.style.animationDelay=(Math.min(idx,8)*0.03)+'s';
           c.appendChild(el('div','bar'));
@@ -1508,7 +1543,7 @@
           stub.appendChild(el('span','notch t'));stub.appendChild(el('span','notch b'));
           stub.appendChild(el('div','stub-fee',Number(row.fee).toLocaleString()));
           stub.appendChild(el('div','stub-unit','บาท'));
-          stub.appendChild(el('div','stub-tod',meta.emoji+' '+meta.label));
+          stub.appendChild(typePill(meta));
           c.appendChild(stub);
           area.appendChild(c);
         });
@@ -1529,9 +1564,9 @@
         var name=(AUTH&&AUTH.name)||document.getElementById('empName').value.trim();
         SWAP_ROW=row;SWAP_CANDS=[];SWAP_FILTER='all';var req=++SWAP_REQ;
         openSwapSheet();
-        var meta=todMeta(row.start,row.note),pin=document.getElementById('swapPin');pin.innerHTML='';
+        var meta=shiftType(row),pin=document.getElementById('swapPin');pin.innerHTML='';
         var pc=el('div','pin-card tod-'+meta.key),pl=el('div');
-        pl.appendChild(el('div','pk','เวรที่จะแลก'));pl.appendChild(el('div','pn',meta.emoji+' '+row.note));
+        var pk=el('div','pk','เวรที่จะแลก ');pk.appendChild(typePill(meta));pl.appendChild(pk);pl.appendChild(el('div','pn',row.note));
         pl.appendChild(el('div','pd',(row.dateLabel||row.date||'')+' · '+row.start+'–'+row.end));pc.appendChild(pl);
         pc.appendChild(el('div','pf',Number(row.fee||0).toLocaleString()+'฿'));pin.appendChild(pc);
         if(row.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(row.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));pin.appendChild(al);}
@@ -1555,14 +1590,14 @@
       function renderSwapList(){
         var nAll=SWAP_CANDS.length,nGive=SWAP_CANDS.filter(isGive).length,nSwap=nAll-nGive;
         var seg=document.getElementById('swapSeg');seg.style.display=(nGive&&nSwap)?'flex':'none';
-        var labels={all:'ทั้งหมด ('+nAll+')',swap:'สลับเวร ('+nSwap+')',give:'ฝากเวร ('+nGive+')'};
+        var labels={all:'ทั้งหมด ('+nAll+')',swap:'แลกเวร ('+nSwap+')',give:'ยกเวร ('+nGive+')'};
         [].forEach.call(seg.querySelectorAll('.seg-b'),function(b){var f=b.getAttribute('data-f');b.textContent=labels[f];b.classList.toggle('active',f===SWAP_FILTER);b.setAttribute('aria-pressed',f===SWAP_FILTER?'true':'false');});
         var list=document.getElementById('swapList');list.innerHTML='';
         SWAP_CANDS.filter(function(c){return SWAP_FILTER==='all'||(SWAP_FILTER==='give')===isGive(c);}).forEach(function(c){list.appendChild(candCard(c));});
       }
       function openSwapSheet(){
         var s=document.getElementById('swapSheet');s.style.display='flex';document.body.classList.add('sheet-open');
-        try{if(history.state&&history.state.sheet==='day'){hideDay();history.replaceState({sheet:'swap'},'');}else history.pushState({sheet:'swap'},'');}catch(e){}
+        try{history.pushState({sheet:'swap'},'');}catch(e){}
         var sc=s.querySelector('.sf-scroll');if(sc)sc.scrollTop=0;
       }
       function hideSwapSheet(){document.getElementById('swapSheet').style.display='none';document.body.classList.remove('sheet-open');SWAP_REQ++;}
@@ -1582,7 +1617,7 @@
         if(c.hasShiftThatDay)tags.appendChild(el('span','chip ch-travel','มีเวรอื่นวันเดียวกัน'));
         if(tags.children.length)d.appendChild(tags);
         var takeTxt=give?'':c.takes.map(function(t){return t.note+' · '+t.dateLabel;}).join(' + ');
-        var v={getTxt:takeTxt,getFee:give?0:Number(c.feeTake)||0,getNone:'ไม่ได้เวรคืน (ฝากให้รับแทน — ไม่ได้ค่าเวรนี้)',
+        var v={getTxt:takeTxt,getFee:give?0:Number(c.feeTake)||0,getNone:'ไม่ได้เวรคืน (ยกให้รับแทน — ไม่ได้ค่าเวรนี้)',
                giveTxt:c.give.note+' · '+c.give.dateLabel,giveFee:Number(c.feeGive)||0,giveNone:''};
         d.appendChild(reqRows(v));
         var net=(give?0:Number(c.feeTake)||0)-(Number(c.feeGive)||0),nt=el('div','rq-net');nt.appendChild(document.createTextNode('ค่าเวรสุทธิของคุณ '));
@@ -1608,7 +1643,7 @@
       function logSwap(c,btn){
         var req={requester:(AUTH&&AUTH.name)||document.getElementById('empName').value.trim(),partner:c.name,
           giveNote:c.give.note,giveDate:c.give.dateLabel,
-          takeSummary:(c.takes&&c.takes.length)?c.takes.map(function(t){return t.note+' ('+t.dateLabel+')';}).join(' + '):'(ฝากทางเดียว)',
+          takeSummary:(c.takes&&c.takes.length)?c.takes.map(function(t){return t.note+' ('+t.dateLabel+')';}).join(' + '):'(ยกเวร ไม่มีเวรคืน)',
           feeGive:c.feeGive,feeTake:c.feeTake,swapType:c.swapTypeLabel,
           giveShift:{dateKey:c.give.dateKey,category:c.give.category,shiftCode:c.give.shiftCode},
           takeShifts:(c.takes||[]).map(function(t){return {dateKey:t.dateKey,category:t.category,shiftCode:t.shiftCode};})};
@@ -1668,12 +1703,12 @@
       function baht(n){return Number(n||0).toLocaleString()+'฿';}
       /** ข้อมูลคำขอในมุมของผู้ดู: ฉันได้อะไร ให้อะไร */
       function reqView(r){
-        var fg=Number(r.feeGive)||0,ft=Number(r.feeTake)||0,oneway=!r.takeSummary||/ฝากทางเดียว/.test(r.takeSummary);
+        var fg=Number(r.feeGive)||0,ft=Number(r.feeTake)||0,oneway=!r.takeSummary||/ฝากทางเดียว|ไม่มีเวรคืน/.test(r.takeSummary);   // คำขอเก่าบันทึก (ฝากทางเดียว)
         var giveTxt=(r.giveNote||'')+' · '+(r.giveDate||''),takeTxt=oneway?'':r.takeSummary;
         if(r._in)return {other:r.requester,av:r.requesterAvatar,getTxt:giveTxt,getFee:fg,giveTxt:takeTxt,giveFee:oneway?0:ft,
           giveNone:'ไม่ต้องให้เวรคืน (รับแทนอย่างเดียว)',getNone:'',net:fg-(oneway?0:ft)};
         return {other:r.partner,av:r.partnerAvatar,getTxt:takeTxt,getFee:oneway?0:ft,giveTxt:giveTxt,giveFee:fg,
-          getNone:'ไม่ได้เวรคืน (ฝากให้รับแทน)',giveNone:'',net:(oneway?0:ft)-fg};
+          getNone:'ไม่ได้เวรคืน (ยกให้รับแทน)',giveNone:'',net:(oneway?0:ft)-fg};
       }
       function reqRows(v){
         var box=el('div','rq-rows');
@@ -1742,13 +1777,15 @@
           .updateSwapRequest(id,status,AUTH);
       }
       /* ===== ตารางเวรรายเดือน (เริ่มวันอาทิตย์ ปี พ.ศ.) ===== */
-      var CAL_YM=null,CAL_CACHE={},CAL_REQ=0,CAL_DAYS={};
+      var CAL_YM=null,CAL_CACHE={},CAL_REQ=0,CAL_DAYS={},CAL_SEL=null,CAL_SEL_AUTO=true;
       var THAI_MONTH_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
       var THAI_WD_FULL=['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
       function ymKey(y,m){return y+'-'+(m<9?'0':'')+(m+1);}
       function calInit(){if(!CAL_YM){var t=new Date();CAL_YM={y:t.getFullYear(),m:t.getMonth()};}loadCal(false);}
-      function calMove(n){if(!CAL_YM)return;var d=new Date(CAL_YM.y,CAL_YM.m+n,1);CAL_YM={y:d.getFullYear(),m:d.getMonth()};loadCal(false);}
-      function calToday(){var t=new Date();CAL_YM={y:t.getFullYear(),m:t.getMonth()};loadCal(false);}
+      function calMove(n){if(!CAL_YM)return;var d=new Date(CAL_YM.y,CAL_YM.m+n,1);CAL_YM={y:d.getFullYear(),m:d.getMonth()};CAL_SEL=null;CAL_SEL_AUTO=true;loadCal(false);}
+      function calToday(){var t=new Date();CAL_YM={y:t.getFullYear(),m:t.getMonth()};CAL_SEL=isoKey(t);CAL_SEL_AUTO=false;loadCal(false);}
+      /** เปิดแท็บตารางเวรที่วันนั้น (จากแถบ 14 วันในหน้าหลัก) */
+      function openCalDay(key){var p=key.split('-');CAL_YM={y:+p[0],m:+p[1]-1};CAL_SEL=key;CAL_SEL_AUTO=false;showTab('cal');}
       function loadCal(force){
         if(!AUTH||!CAL_YM)return;
         var y=CAL_YM.y,m=CAL_YM.m,k=ymKey(y,m),c=CAL_CACHE[k],fresh=c&&!force&&Date.now()-c.at<5*60000;
@@ -1778,6 +1815,7 @@
         if(loading&&!data)sum.textContent='กำลังโหลด…';
         else if(!n)sum.textContent=loading?'กำลังโหลด…':'ไม่มีเวรเดือนนี้';
         else sum.textContent=n+' เวร · '+fee.toLocaleString()+'฿'+(flags?' · ⚠️ ติดปัญหา '+flags:'')+(loading?' · กำลังอัปเดต…':'');
+        if(!CAL_SEL||CAL_SEL.slice(0,7)!==k||CAL_SEL_AUTO){CAL_SEL=autoCalSel(k);CAL_SEL_AUTO=true;}
         var g=document.getElementById('calGrid');g.innerHTML='';g.classList.toggle('loading',!!loading);
         ['อา','จ','อ','พ','พฤ','ศ','ส'].forEach(function(w,i){g.appendChild(el('div','cal-wd'+(i===0||i===6?' we':''),w));});
         var first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),t=new Date(),tk=isoKey(t);
@@ -1787,37 +1825,48 @@
           var cell=el('button','cal-d'+(items.length?' has':'')+(dk2===tk?' today':'')+(dk2<tk?' past':'')+(bad?' flag':''));
           cell.type='button';cell.setAttribute('aria-label',d+' '+THAI_MONTH_FULL[m]+(items.length?' มี '+items.length+' เวร':' ไม่มีเวร')+(bad?' ติดปัญหา':''));
           cell.appendChild(el('span','n',String(d)));
-          if(items.length){var dots=el('span','dots');
-            items.slice(0,3).forEach(function(s){dots.appendChild(el('i','dot tod-'+todMeta(s.start,s.note).key));});
-            if(items.length>3)dots.appendChild(el('i','more','+'+(items.length-3)));
-            cell.appendChild(dots);}
-          cell.onclick=(function(key){return function(){openDay(key);};})(dk2);
+          if(items.length)cell.appendChild(evBars(items));
+          cell.setAttribute('data-k',dk2);if(dk2===CAL_SEL){cell.classList.add('sel');cell.setAttribute('aria-pressed','true');}
+          cell.onclick=(function(key){return function(){selectCalDay(key,true);};})(dk2);
           g.appendChild(cell);
         }
+        renderCalDay();
+      }
+      /** เลือกวันอัตโนมัติ: วันนี้ (ถ้าอยู่ในเดือนที่ดู) → วันแรกที่มีเวร → วันที่ 1 */
+      function autoCalSel(k){
+        var t=isoKey(new Date());if(t.slice(0,7)===k)return t;
+        var ks=Object.keys(CAL_DAYS).sort();return ks.length?ks[0]:k+'-01';
       }
       function isoKey(d){return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
-      function openDay(key,list){
-        var p=key.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),items=list||CAL_DAYS[key]||[],now=Date.now();
-        document.getElementById('dayTitle').textContent=THAI_WD_FULL[d.getDay()]+'ที่ '+d.getDate()+' '+THAI_MON[d.getMonth()]+' '+(d.getFullYear()+543);
-        var body=document.getElementById('dayBody');body.innerHTML='';
-        if(!items.length)body.appendChild(emptyState('🌤️','ไม่มีเวรวันนี้'));
+      function selectCalDay(key,byUser){
+        CAL_SEL=key;CAL_SEL_AUTO=!byUser;
+        [].forEach.call(document.querySelectorAll('#calGrid .cal-d'),function(c){var on=c.getAttribute('data-k')===key;c.classList.toggle('sel',on);if(on)c.setAttribute('aria-pressed','true');else c.removeAttribute('aria-pressed');});
+        renderCalDay();
+        if(byUser){var p=document.getElementById('calDay');if(p&&p.scrollIntoView)p.scrollIntoView({behavior:'smooth',block:'nearest'});}
+      }
+      /** แผงรายวันใต้ปฏิทิน: การ์ดเวรของวันที่เลือก */
+      function renderCalDay(){
+        var box=document.getElementById('calDay');if(!box)return;box.innerHTML='';if(!CAL_SEL)return;
+        var p=CAL_SEL.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),items=CAL_DAYS[CAL_SEL]||[],now=Date.now(),fee=0;
+        items.forEach(function(s){fee+=Number(s.fee)||0;});
+        var head=el('div','row-head');
+        head.appendChild(el('p','sec-title',THAI_WD_FULL[d.getDay()]+'ที่ '+d.getDate()+' '+THAI_MON[d.getMonth()]+' '+(d.getFullYear()+543)));
+        if(items.length)head.appendChild(el('span','cd-sum',items.length+' เวร · '+fee.toLocaleString()+'฿'));
+        box.appendChild(head);
+        if(!items.length){box.appendChild(el('div','req-empty','ไม่มีเวรวันนี้ 🌤️'));return;}
         items.forEach(function(s){
-          var meta=todMeta(s.start,s.note),it=el('div','day-item tod-'+meta.key);
-          var top=el('div','di-top');top.appendChild(el('div','di-note',meta.emoji+' '+s.note));top.appendChild(el('div','di-fee',Number(s.fee||0).toLocaleString()+'฿'));it.appendChild(top);
-          it.appendChild(el('div','di-time','⏰ '+s.start+' – '+s.end+' · '+meta.label));
+          var meta=shiftType(s),it=el('div','day-item tod-'+meta.key);
+          var top=el('div','di-top');top.appendChild(typePill(meta));top.appendChild(el('div','di-fee',Number(s.fee||0).toLocaleString()+'฿'));it.appendChild(top);
+          it.appendChild(el('div','di-note',s.note));
+          it.appendChild(el('div','di-time','⏰ '+s.start+' – '+s.end));
           if(s.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(s.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));it.appendChild(al);}
           if(!(s.startMs<=now)){
             var btn=el('button',s.isError?'mini-btn':'mini-btn2');btn.type='button';btn.innerHTML=ic('swap',16)+' '+(s.isError?'หาคนแลกเวร':'อยากแลกเวรนี้');
             btn.onclick=function(){findSwapRow(s);};it.appendChild(btn);
           }
-          body.appendChild(it);
+          box.appendChild(it);
         });
-        document.getElementById('dayModal').style.display='flex';
-        try{history.pushState({sheet:'day'},'');}catch(e){}   // ปุ่มย้อนกลับของมือถือปิดแผ่นนี้
       }
-      function hideDay(){document.getElementById('dayModal').style.display='none';}
-      function closeDay(){if(history.state&&history.state.sheet==='day'){try{history.back();return;}catch(e){}}hideDay();}
-      window.addEventListener('popstate',function(){if(document.getElementById('dayModal').style.display==='flex')hideDay();});
       (function(){   // ปัดซ้าย/ขวาบนปฏิทินเพื่อเปลี่ยนเดือน
         var g=document.getElementById('calGrid'),x0=null,y0=null;if(!g)return;
         g.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;},{passive:true});
@@ -1984,12 +2033,12 @@
       function shiftLine(s){return s.note+' — '+s.dateLabel+' '+s.start+'-'+s.end+' ('+Number(s.fee).toLocaleString()+'฿)';}
       function fillTpl(tpl,c){
         var give=shiftLine(c.give);
-        var take=(c.takes&&c.takes.length)?c.takes.map(function(t){return '   - '+shiftLine(t);}).join('\n'):'   (ฝากให้รับแทน)';
+        var take=(c.takes&&c.takes.length)?c.takes.map(function(t){return '   - '+shiftLine(t);}).join('\n'):'   (ยกให้รับแทน)';
         return tpl.replace(/\{ชื่อ\}/g,c.name).replace(/\{เวรที่ให้\}/g,give).replace(/\{เวรที่รับ\}/g,take);
       }
       function openMsg(c){
         var tpl=getTpl()||DEFAULT_TPL;
-        var msg=(c.swapType!=='oneway') ? fillTpl(tpl,c) : c.contactMessage;   // ฝากเวร (oneway) ใช้ข้อความมาตรฐาน
+        var msg=(c.swapType!=='oneway') ? fillTpl(tpl,c) : c.contactMessage;   // ยกเวร (oneway) ใช้ข้อความมาตรฐาน
         document.getElementById('msgText').value=msg;
         document.getElementById('msgModal').style.display='flex';
       }

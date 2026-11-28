@@ -5,15 +5,17 @@
  * window.__calls lists the API calls the page made. Never loaded by the app itself. */
 (function () {
   var DAY = 864e5, base = new Date(); base.setHours(0, 0, 0, 0);
-  var KINDS = [['16:00', '24:00', 'CT เวรบ่าย', 1100], ['08:00', '16:00', 'U/S เวรเช้า', 800],
-    ['00:00', '08:00', 'เวรดึก', 1700], ['16:00', '20:00', 'คลินิก OR (เย็น)', 1000]];
+  // [start, end, note, fee, category] — names as the real rosters produce them; covers all 6 shift types
+  var KINDS = [['16:00', '24:00', 'Portable1 (บ่าย)', 1100, 'CRT'], ['08:00', '12:00', 'คลินิกพิเศษ U/S (เช้า)', 800, 'General'],
+    ['00:00', '08:00', 'Portable2 (ดึก)', 1700, 'CRT'], ['16:00', '20:00', 'คลินิก OR (เย็น)', 1000, 'OR'],
+    ['08:00', '16:00', 'Gen ER1 (เช้า)', 1200, 'CRT'], ['16:00', '24:00', 'Gen IPD1 (On-call)', 600, 'CRT']];
   var ME = 'ทดสอบ ธีม', all = [];
-  for (var d = -40; d < 80; d += 3) {
-    var t = base.getTime() + d * DAY, dt = new Date(t), k = KINDS[((d % 4) + 4) % 4], hm = k[0].split(':');
+  for (var d = -40, i = 0; d < 80; d += 3, i++) {
+    var t = base.getTime() + d * DAY, dt = new Date(t), k = KINDS[i % KINDS.length], hm = k[0].split(':');
     all.push({ startMs: t + (+hm[0]) * 36e5 + (+hm[1]) * 6e4, endMs: t + (+hm[0]) * 36e5 + 8 * 36e5,
       date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
       dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
-      start: k[0], end: k[1], note: k[2], fee: k[3], category: 'General', shiftCode: 'X', person: ME,
+      start: k[0], end: k[1], note: k[2], fee: k[3], category: k[4], shiftCode: k[2], person: ME,
       isError: d === 7, status: d === 7 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: d === 7 ? ['overlap'] : [] });
   }
   function lk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -63,11 +65,11 @@
         dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }), note: note, start: st, end: en, fee: fee, category: 'General', shiftCode: note }; };
       var give = { date: t.date, dateKey: t.dateKey, dateLabel: t.dateLabel || t.date, note: t.note, start: t.start, end: t.end, fee: t.fee, category: t.category, shiftCode: t.shiftCode };
       var c = [
-        { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'สลับเวร (ประเภทเดียวกัน)', mutualFix: true, hasShiftThatDay: false, give: give, takes: [sh(9, 'เวรดึก', '00:00', '08:00', 1700)], feeGive: t.fee, feeTake: 1700 },
-        { name: 'ปิติ', swapType: 'twoway', swapTypeLabel: 'สลับเวร (ช่วงเวลาเดียวกัน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [sh(11, 'CT เวรบ่าย', '16:00', '24:00', 1100)], feeGive: t.fee, feeTake: 1100 },
-        { name: 'ชูใจ', swapType: 'bundle', swapTypeLabel: 'สลับ 1 แลก 2 เวร', mutualFix: false, hasShiftThatDay: false, give: give, takes: [sh(15, 'U/S เวรเช้า', '08:00', '16:00', 800), sh(18, 'Premium (เช้า)', '08:00', '12:00', 1000)], feeGive: t.fee, feeTake: 1800 },
-        { name: 'วิชัย', swapType: 'oneway', swapTypeLabel: 'ฝากเวร (จ้าง/ฝากให้รับเวร)', mutualFix: false, hasShiftThatDay: false, give: give, takes: [], feeGive: t.fee, feeTake: 0 },
-        { name: 'ธนา', swapType: 'oneway', swapTypeLabel: 'ฝากเวร (จ้าง/ฝากให้รับเวร)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [], feeGive: t.fee, feeTake: 0 }];
+        { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ประเภทเดียวกัน)', mutualFix: true, hasShiftThatDay: false, give: give, takes: [sh(9, 'เวรดึก', '00:00', '08:00', 1700)], feeGive: t.fee, feeTake: 1700 },
+        { name: 'ปิติ', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ช่วงเวลาเดียวกัน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [sh(11, 'CT เวรบ่าย', '16:00', '24:00', 1100)], feeGive: t.fee, feeTake: 1100 },
+        { name: 'ชูใจ', swapType: 'bundle', swapTypeLabel: 'แลก 1 ต่อ 2 เวร', mutualFix: false, hasShiftThatDay: false, give: give, takes: [sh(15, 'U/S เวรเช้า', '08:00', '16:00', 800), sh(18, 'Premium (เช้า)', '08:00', '12:00', 1000)], feeGive: t.fee, feeTake: 1800 },
+        { name: 'วิชัย', swapType: 'oneway', swapTypeLabel: 'ยกเวร (ให้อีกฝ่ายรับแทน)', mutualFix: false, hasShiftThatDay: false, give: give, takes: [], feeGive: t.fee, feeTake: 0 },
+        { name: 'ธนา', swapType: 'oneway', swapTypeLabel: 'ยกเวร (ให้อีกฝ่ายรับแทน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [], feeGive: t.fee, feeTake: 0 }];
       return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: c }); }, 700); });
     }
     if (fn === 'logSwapRequest') {
