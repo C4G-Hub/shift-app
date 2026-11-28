@@ -46,6 +46,7 @@
         }
         check();
         document.addEventListener('DOMContentLoaded',check);
+        window.addEventListener('load',function(){check();setTimeout(check,600);});   // หลัง CSS ทำให้หน้าสูงเท่าจอ พื้นที่อาจกลับมาเต็ม
         window.addEventListener('resize',check);
         window.addEventListener('orientationchange',function(){setTimeout(check,300);});
         document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,150);});
@@ -663,6 +664,12 @@
       /* แถบเมนูชิดขอบล่างขึ้นอีกนิด แต่ยังพ้นขีดด้านล่างของ iPhone */
       .tabbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 8px))}
       /* บั๊ก iOS แถบว่างใต้แอป: แถบเมนูสีทึบเดียวกับแถบว่าง (สีพื้นหน้า) และไม่ต้องเว้นที่ให้ขีดด้านล่าง เพราะขีดอยู่ในแถบว่างแล้ว */
+      /* ต้นเหตุ (WebKit 301108): iOS 26 ให้แอปบนหน้าจอโฮมมีพื้นที่สั้นเท่าแถบสถานะ "เมื่อหน้าเว็บเตี้ยกว่าจอ"
+         → ให้ html สูงเท่าจอเฉพาะตอนเป็นแอป (min() ทำให้ไม่สูงเกินจอ จึงไม่เกิดการเลื่อน) แถบเมนูจะลงไปชิดขอบล่างได้
+         ถ้า iOS รุ่นไหนยังสั้นอยู่ ตัวตรวจด้านบนจะเห็นช่องว่างและใช้ ios-gap กลืนสีแทนเหมือนเดิม */
+      @media (display-mode: standalone){
+        html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));overscroll-behavior:none}
+      }
       html.ios-gap .tabbar{padding-bottom:6px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
       html.ios-gap .modal-card{padding-bottom:18px}
       html.ios-gap .sf-scroll{padding-bottom:24px}
@@ -685,8 +692,11 @@
       .off-act{display:flex;gap:8px;align-items:center;justify-content:space-between}
       .off-btn{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
       /* ===== ยกเวรให้ทุกคน / กระดาน ===== */
-      .act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-      .act-row .mini-btn,.act-row .mini-btn2{margin-top:0}
+      /* ปุ่มคู่: ข้อความบรรทัดเดียวเสมอ — กว้างพอก็อยู่คู่กันเท่า ๆ กัน แคบไปก็ขึ้นบรรทัดใหม่ทั้งปุ่ม */
+      .act-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      .act-row>button{flex:1 1 0;min-width:max-content;width:auto;margin-top:0;white-space:nowrap;padding:9px 6px;font-size:13px;
+        display:inline-flex;align-items:center;justify-content:center;gap:4px}
+      .act-row>button svg{width:15px;height:15px;flex:none}
       .mini-give{width:100%;background:var(--card);color:var(--violet);border:1.5px solid color-mix(in srgb,var(--violet) 40%,transparent);border-radius:var(--r-sm);padding:9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
       .board-card{border-left:5px solid var(--violet)}
       .board-card .bc-note{font-size:13.5px;color:var(--ink);margin-top:8px;background:var(--card-2);border-radius:10px;padding:8px 10px}
