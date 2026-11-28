@@ -6,16 +6,19 @@
 (function () {
   var DAY = 864e5, base = new Date(); base.setHours(0, 0, 0, 0);
   // [start, end, note, fee, category] — names as the real rosters produce them; covers all 6 shift types
-  var KINDS = [['16:00', '24:00', 'Portable1 (บ่าย)', 1100, 'CRT'], ['08:00', '12:00', 'คลินิกพิเศษ U/S (เช้า)', 800, 'General'],
-    ['00:00', '08:00', 'Portable2 (ดึก)', 1700, 'CRT'], ['16:00', '20:00', 'คลินิก OR (เย็น)', 1000, 'OR'],
-    ['08:00', '16:00', 'Gen ER1 (เช้า)', 1200, 'CRT'], ['16:00', '24:00', 'Gen IPD1 (On-call)', 600, 'CRT']];
+  // co = co-workers as the server sends them (none for solo clinics U/S and OR, [] when nobody else is on)
+  var KINDS = [['16:00', '24:00', 'Portable1 (บ่าย)', 1100, 'CRT', [{ n: 'มานี', s: 'Portable2 (บ่าย)' }, { n: 'ปิติ', s: 'Portable3 (บ่าย)' }]],
+    ['08:00', '12:00', 'คลินิกพิเศษ U/S (เช้า)', 800, 'General'],
+    ['00:00', '08:00', 'Portable2 (ดึก)', 1700, 'CRT', []], ['16:00', '20:00', 'คลินิก OR (เย็น)', 1000, 'OR'],
+    ['08:00', '16:00', 'Gen ER1 (เช้า)', 1200, 'CRT', [{ n: 'วิชัย', s: 'Gen ER2 (เช้า)' }]],
+    ['16:00', '24:00', 'Gen IPD1 (On-call)', 600, 'CRT', [{ n: 'ชูใจ', s: 'Gen IPD2 (On-call)' }]]];
   var ME = 'ทดสอบ ธีม', all = [];
   for (var d = -40, i = 0; d < 80; d += 3, i++) {
     var t = base.getTime() + d * DAY, dt = new Date(t), k = KINDS[i % KINDS.length], hm = k[0].split(':');
     all.push({ startMs: t + (+hm[0]) * 36e5 + (+hm[1]) * 6e4, endMs: t + (+hm[0]) * 36e5 + 8 * 36e5,
       date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
       dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
-      start: k[0], end: k[1], note: k[2], fee: k[3], category: k[4], shiftCode: k[2], person: ME,
+      start: k[0], end: k[1], note: k[2], fee: k[3], category: k[4], shiftCode: k[2], person: ME, co: k[5],
       isError: d === 7, status: d === 7 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: d === 7 ? ['overlap'] : [] });
   }
   function lk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -24,7 +27,7 @@
     var t = base.getTime() + d * DAY, dt = new Date(t);
     all.push({ startMs: t + 8 * 36e5, endMs: t + 16 * 36e5, date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
       dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
-      start: '08:00', end: '16:00', note: 'Premium (เช้า)', fee: 1000, category: 'Premium', shiftCode: 'P', person: ME, isError: d === 14, status: d === 14 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: [] });
+      start: '08:00', end: '16:00', note: 'Premium (เช้า)', fee: 1000, category: 'Premium', shiftCode: 'P', person: ME, co: [{ n: 'ธนา', s: 'Premium (เช้า)' }], isError: d === 14, status: d === 14 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: [] });
   });
   all.sort(function (a, b) { return a.startMs - b.startMs; });
   function pd(s) { var p = String(s).split('/'); return new Date(+p[2] > 2500 ? +p[2] - 543 : +p[2], +p[1] - 1, +p[0]).getTime(); }

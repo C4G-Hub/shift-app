@@ -666,6 +666,11 @@
       html.ios-gap .tabbar{padding-bottom:6px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
       html.ios-gap .modal-card{padding-bottom:18px}
       html.ios-gap .sf-scroll{padding-bottom:24px}
+      /* ผู้ร่วมเวร */
+      .co-line{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+      .co-line b{color:var(--ink);font-weight:600}
+      .hero .co-line.hco{position:relative;z-index:1;color:var(--hero-ink);opacity:.92;padding-right:72px;margin-top:3px}
+      .hero .co-line.hco b{color:var(--hero-ink)}
     </style>
   </head>
   <body>
@@ -992,6 +997,18 @@
       }
       function todMeta(start,note){return shiftType({start:start,note:note});}
       function typePill(meta){return el('span','type-pill',meta.emoji+' '+meta.label);}
+      /* ผู้ร่วมเวร (เซิร์ฟเวอร์ส่ง co=[{n,s}] เฉพาะเวรของตัวเองที่ไม่ใช่คลินิกเดี่ยว) */
+      function coUnit(s){return String(s||'').replace(/^คลินิกพิเศษ\s+/,'').replace(/\s*\(.*\)\s*$/,'').trim();}
+      function coLine(co,cls){
+        if(!co||!co.length)return null;
+        var d=el('div',cls||'co-line');d.appendChild(el('span','co-k','👥 อยู่เวรกับ '));
+        co.slice(0,4).forEach(function(c,i){
+          if(i)d.appendChild(document.createTextNode(', '));
+          d.appendChild(el('b',null,c.n));var u=coUnit(c.s);if(u)d.appendChild(document.createTextNode(' ('+u+')'));
+        });
+        if(co.length>4)d.appendChild(document.createTextNode(' และอีก '+(co.length-4)+' คน'));
+        return d;
+      }
       function evBars(items){var b=el('span','evs');items.slice(0,3).forEach(function(s){b.appendChild(el('i','ev tod-'+shiftType(s).key));});
         if(items.length>3)b.appendChild(el('i','more','+'+(items.length-3)));return b;}
       function greeting(){var h=new Date().getHours();if(h<12)return 'สวัสดีตอนเช้า';if(h<16)return 'สวัสดีตอนบ่าย';if(h<19)return 'สวัสดีตอนเย็น';return 'สวัสดีตอนค่ำ';}
@@ -1413,6 +1430,7 @@
         var hl=el('div','hl');hl.innerHTML=ic('pin',16)+' เวรถัดไปของคุณ';d.appendChild(hl);
         d.appendChild(el('div','hd',meta.emoji+' '+s.note));
         d.appendChild(el('div','hm',(s.dateLabel||s.date)+' · '+s.start+'-'+s.end));
+        var hcl=coLine(s.co,'co-line hco');if(hcl)d.appendChild(hcl);
         var hc=el('div','hcount');hc.innerHTML=ic('hourglass',14)+' '+when;d.appendChild(hc);
         if(s.isError){var hw=el('div','hwarn');hw.innerHTML=ic('warn',14);hw.appendChild(document.createTextNode(' '+String(s.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));d.appendChild(hw);}
         d.appendChild(el('div','hfee',Number(s.fee).toLocaleString()+'฿'));
@@ -1584,6 +1602,7 @@
           body.appendChild(el('div','t-date',row.dateLabel||row.date));
           body.appendChild(el('div','t-dept',meta.emoji+' '+row.note));
           body.appendChild(el('div','t-time','⏰ '+row.start+' - '+row.end));
+          var tcl=coLine(row.co);if(tcl)body.appendChild(tcl);
           if(row.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(row.status).replace(/⚠️\s*/g,'')));body.appendChild(al);}
           else body.appendChild(el('span','status-chip st-ok',row.status));
           if(currentIsSelf&&!(row.startMs<=Date.now())){   // เวรที่เริ่มแล้วแลกไม่ได้ (เซิร์ฟเวอร์ก็ปฏิเสธ)
@@ -1912,6 +1931,7 @@
           var top=el('div','di-top');top.appendChild(typePill(meta));top.appendChild(el('div','di-fee',Number(s.fee||0).toLocaleString()+'฿'));it.appendChild(top);
           it.appendChild(el('div','di-note',s.note));
           it.appendChild(el('div','di-time','⏰ '+s.start+' – '+s.end));
+          var cl=coLine(s.co);if(cl)it.appendChild(cl);
           if(s.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(s.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));it.appendChild(al);}
           if(!(s.startMs<=now)){
             var btn=el('button',s.isError?'mini-btn':'mini-btn2');btn.type='button';btn.innerHTML=ic('swap',16)+' '+(s.isError?'หาคนแลกเวร':'อยากแลกเวรนี้');
