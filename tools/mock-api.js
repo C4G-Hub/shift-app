@@ -11,11 +11,20 @@
   for (var d = -40; d < 80; d += 3) {
     var t = base.getTime() + d * DAY, dt = new Date(t), k = KINDS[((d % 4) + 4) % 4], hm = k[0].split(':');
     all.push({ startMs: t + (+hm[0]) * 36e5 + (+hm[1]) * 6e4, endMs: t + (+hm[0]) * 36e5 + 8 * 36e5,
-      date: dt.toLocaleDateString('th-TH'), dateKey: dt.toISOString().slice(0, 10),
+      date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
       dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
       start: k[0], end: k[1], note: k[2], fee: k[3], category: 'General', shiftCode: 'X', person: ME,
       isError: d === 7, status: d === 7 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: d === 7 ? ['overlap'] : [] });
   }
+  function lk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // a second shift on some days, so the calendar shows several dots
+  [5, 14, 23, 32].forEach(function (d) {   // days that already have a shift (d ≡ 2 mod 3)
+    var t = base.getTime() + d * DAY, dt = new Date(t);
+    all.push({ startMs: t + 8 * 36e5, endMs: t + 16 * 36e5, date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
+      dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
+      start: '08:00', end: '16:00', note: 'Premium (เช้า)', fee: 1000, category: 'Premium', shiftCode: 'P', person: ME, isError: d === 14, status: d === 14 ? 'ซ้อนทับเวลา' : 'ปกติ', reason: [] });
+  });
+  all.sort(function (a, b) { return a.startMs - b.startMs; });
   function pd(s) { var p = String(s).split('/'); return new Date(+p[2] > 2500 ? +p[2] - 543 : +p[2], +p[1] - 1, +p[0]).getTime(); }
   var now = Date.now();
   window.__reqStore = [
