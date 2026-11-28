@@ -133,6 +133,15 @@
       if (String(args[2]) !== pr.bv) pr.board = { v: pr.bv, open: boardOpen() };
       return Promise.resolve(pr);
     }
+    if (fn === 'getSwapMessages') {
+      window.__msgs = window.__msgs || [
+        { mine: false, sender: 'มานี', text: 'สวัสดีค่ะ เวรดึกวันศุกร์ยังแลกได้ไหมคะ', time: '19:02', avatar: '' },
+        { mine: true, text: 'ได้ครับ ผมรับ U/S เช้าวันอังคารแทนได้', time: '19:05' },
+        { mine: false, sender: 'มานี', text: 'ขอบคุณมากค่ะ เดี๋ยวกดตกลงในแอปนะคะ 🙏', time: '19:06', avatar: '' }];
+      if (args[2] === window.__msgs.length) return later({ success: true, unchanged: true, count: window.__msgs.length }, 200);
+      return later({ success: true, messages: window.__msgs.slice(), count: window.__msgs.length }, 300);
+    }
+    if (fn === 'sendSwapMessage') { window.__msgs.push({ mine: true, text: args[2], time: 'เมื่อสักครู่' }); return later({ success: true }, 300); }
     if (fn === 'setDayOff') { if (args[2]) window.__off[args[1]] = args[2]; else delete window.__off[args[1]]; return later({ success: true }, 500); }
     if (fn === 'getBoard') {
       var open = boardOpen().filter(function (p) { return p.author !== ME; }).map(function (p) { p.clash = clashOf(p); p.dayOff = window.__off[p.shift.dateKey] || ''; return p; });

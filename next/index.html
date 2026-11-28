@@ -459,7 +459,9 @@
       /* ===== เฟส 4: หน้าแรก "เวรของฉัน" + อ่านง่ายกดง่าย ===== */
       .mine-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 8px}
       .mine-head .sec-title{margin:0}
-      .mine-asof{font-size:12.5px;color:var(--muted);white-space:nowrap}
+      .mine-asof{font-size:12.5px;color:var(--muted);white-space:nowrap;background:none;border:0;padding:6px 0 6px 6px;font-family:inherit;cursor:pointer}
+      .mine-asof:not(:empty)::after{content:' ⟳'}
+      .mine-asof:disabled{opacity:.6}
       .mine-seg{margin-bottom:6px}
       .mine-seg .seg-b{min-height:44px;font-size:13.5px;padding:8px 2px;white-space:nowrap}
       .mine-range{font-size:13px;color:var(--muted);margin:0 2px 12px}
@@ -703,6 +705,13 @@
       .board-card .bc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
       .give-note{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
       .co-line.none{color:var(--muted);font-style:normal}
+      /* แชทเต็มจอ: หัวมีปุ่มกลับ เนื้อหาเลื่อนได้ ช่องพิมพ์ติดล่าง (และอยู่เหนือแป้นพิมพ์ — ดู fitChat) */
+      .chat-full .chat-body{flex:1;min-height:0;padding:14px 14px 10px;max-width:640px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+      .chat-dock{flex:none;background:var(--nav-bg);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line);
+        padding:8px 12px max(8px,calc(env(safe-area-inset-bottom) - 6px))}
+      .chat-dock .chat-input{margin:0 auto;max-width:640px}
+      .chat-dock .emoji-panel{max-width:640px;margin:0 auto 8px}
+      .chat-full.kb .chat-dock{padding-bottom:8px}   /* แป้นพิมพ์เปิด: ไม่ต้องเว้นขีดล่างของ iPhone */
       /* แพ็ค Premium */
       .pack-note{margin-top:8px;background:var(--card);border:1px solid color-mix(in srgb,var(--violet) 30%,transparent);border-radius:12px;padding:9px 11px;font-size:13px;color:var(--ink);line-height:1.55}
       .pack-note b{color:var(--violet)}
@@ -767,7 +776,7 @@
         <div id="incomeArea"></div>
         <div class="mine-head">
           <p class="sec-title" id="mineTitle">📅 เวรของฉัน</p>
-          <span class="mine-asof" id="mineAsOf"></span>
+          <button type="button" class="mine-asof" id="mineAsOf" onclick="freshHome(this)" aria-label="อ่านตารางล่าสุด"></button>
         </div>
         <div class="seg mine-seg" id="mineSeg">
           <button type="button" class="seg-b active" data-r="ahead" onclick="loadMine('ahead')">ข้างหน้า</button>
@@ -825,7 +834,7 @@
         <div class="cal-day" id="calDay" aria-live="polite"></div>
         <div class="cal-actions">
           <button type="button" class="btn btn-ghost" onclick="calToday()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> เดือนนี้</button>
-          <button type="button" class="btn btn-ghost" onclick="loadCal(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 20v-5h-5"/></svg> โหลดใหม่</button>
+          <button type="button" class="btn btn-ghost" onclick="freshCal(this)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 20v-5h-5"/></svg> โหลดใหม่</button>
         </div>
         <p class="sub-note" style="text-align:center">แตะวันที่เพื่อดูเวรด้านบน · ปัดซ้าย/ขวาเพื่อเปลี่ยนเดือน</p>
       </div>
@@ -980,14 +989,18 @@
     </div>
 
     <!-- ===== แชทในแอป ===== -->
-    <div id="chatModal" class="modal" style="display:none">
-      <div class="modal-card chat-card">
-        <div class="modal-head"><span id="chatTitle">แชท</span><button class="modal-x" onclick="closeChat()" aria-label="ปิด"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div id="chatBody" class="chat-body"></div>
+    <div id="chatModal" class="sheet-full chat-full" style="display:none" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <div class="sf-head">
+        <button type="button" class="icon-btn" onclick="closeChat()" aria-label="กลับ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="sf-title" id="chatTitle">แชท</div>
+        <span style="width:44px;flex:none"></span>
+      </div>
+      <div id="chatBody" class="chat-body"></div>
+      <div class="chat-dock">
         <div id="emojiPanel" class="emoji-panel" style="display:none"></div>
         <div class="chat-input">
           <button class="emoji-btn" onclick="toggleEmoji()" aria-label="อีโมจิ">😊</button>
-          <input type="text" id="chatText" placeholder="พิมพ์ข้อความ..." autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()">
+          <input type="text" id="chatText" placeholder="พิมพ์ข้อความ..." autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()">
           <button class="chat-send" onclick="sendChat()" aria-label="ส่ง"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
         </div>
       </div>
@@ -1315,6 +1328,16 @@
         return {a:new Date(pay.getFullYear(),pay.getMonth()-1,1),b:new Date(y,m,d+45),py:pay.getFullYear(),pm:pay.getMonth()};
       }
       var HOME_DATA=null;   // {data, at, cachedAt} เวรของฉันในช่วง homeRange()
+/* ===== อ่านตารางล่าสุด: ระบบอ่านตารางต้นทางเองทุก 10 นาที ปุ่มนี้สั่งอ่านทันที (เช่น เพิ่งแก้ตาราง) แล้วโหลดใหม่ ===== */
+      function freshIndex(btn,ym,done){
+        if(btn)btn.disabled=true;toast('⟳ กำลังอ่านตารางล่าสุด…');
+        google.script.run
+          .withSuccessHandler(function(){if(btn)btn.disabled=false;done();})
+          .withFailureHandler(function(){if(btn)btn.disabled=false;done();})   // อ่านไม่ได้ก็ยังโหลดจากข้อมูลที่มี
+          .refreshIndex(AUTH,ym);
+      }
+      function freshHome(btn){if(!AUTH)return;freshIndex(btn,null,function(){HOME_DATA=null;loadHero();});}
+      function freshCal(btn){if(!AUTH)return;var ym=CAL_YM?ymKey(CAL_YM.y,CAL_YM.m):null;freshIndex(btn,ym,function(){loadCal(true);});}
       function loadHero(){
         var area=document.getElementById('heroArea');if(!area||!AUTH)return;
         var sk=el('div','skel');sk.style.height='92px';sk.style.borderRadius='20px';sk.style.marginBottom='14px';
@@ -2227,15 +2250,36 @@
       var chatReqId=null,chatPoll=null,chatCount=-1,chatLastChange=0;
       function openChat(reqId,otherName){
         chatReqId=reqId;chatCount=-1;
-        document.getElementById('chatTitle').textContent='แชทกับ '+(otherName||'');
+        document.getElementById('chatTitle').textContent=otherName||'แชท';
         var ep=document.getElementById('emojiPanel');if(ep)ep.style.display='none';
-        document.getElementById('chatModal').style.display='flex';
+        var cm=document.getElementById('chatModal');
+        if(cm.style.display!=='flex'){try{history.pushState({sheet:'chat'},'');}catch(e){}}   // ปุ่มย้อนกลับของเครื่อง = ปิดแชท
+        document.getElementById('chatBody').innerHTML='<div class="loading"><div class="spin"></div></div>';
+        cm.style.display='flex';document.body.classList.add('sheet-open');fitChat();
         document.getElementById('chatText').value='';
         loadChat();markRead(reqId);
         chatLastChange=Date.now();
         setTimeout(function(){var t=document.getElementById('chatText');if(t)t.focus();},150);
       }
-      function closeChat(){if(chatReqId)markRead(chatReqId);document.getElementById('chatModal').style.display='none';clearTimeout(chatPoll);chatPoll=null;chatReqId=null;}
+      function hideChat(){
+        if(chatReqId)markRead(chatReqId);
+        var cm=document.getElementById('chatModal');cm.style.display='none';cm.style.top=cm.style.height=cm.style.bottom='';cm.classList.remove('kb');
+        if(document.getElementById('swapSheet').style.display!=='flex')document.body.classList.remove('sheet-open');
+        clearTimeout(chatPoll);chatPoll=null;chatReqId=null;
+      }
+      function closeChat(){if(history.state&&history.state.sheet==='chat'){try{history.back();return;}catch(e){}}hideChat();}
+      window.addEventListener('popstate',function(){var st=history.state;if(!(st&&st.sheet==='chat')&&document.getElementById('chatModal').style.display==='flex')hideChat();});
+      /** ให้หน้าแชทพอดีกับส่วนที่มองเห็น (แป้นพิมพ์เปิดแล้วช่องพิมพ์ไม่ถูกบัง) */
+      function fitChat(){
+        var cm=document.getElementById('chatModal'),vv=window.visualViewport;if(!cm||cm.style.display!=='flex'||!vv)return;
+        var b=document.getElementById('chatBody'),pinned=b&&(b.scrollHeight-b.scrollTop-b.clientHeight<80);
+        var kb=window.innerHeight-vv.height>120;
+        cm.classList.toggle('kb',kb);
+        if(kb){cm.style.top=vv.offsetTop+'px';cm.style.height=vv.height+'px';cm.style.bottom='auto';}
+        else{cm.style.top=cm.style.height=cm.style.bottom='';}
+        if(pinned&&b)b.scrollTop=b.scrollHeight;
+      }
+      if(window.visualViewport){visualViewport.addEventListener('resize',fitChat);visualViewport.addEventListener('scroll',fitChat);}
       /* แชทที่เปิดอยู่: เช็กทุก 4 วินาที → 8 วินาทีเมื่อเงียบ 1 นาที → 15 วินาทีเมื่อเงียบ 5 นาที; หยุดเมื่อแอปอยู่เบื้องหลัง */
       function scheduleChat(){clearTimeout(chatPoll);chatPoll=null;if(!chatReqId||document.hidden)return;var q=Date.now()-chatLastChange;chatPoll=setTimeout(loadChat,q>300000?15000:q>60000?8000:4000);}
       function loadChat(){
