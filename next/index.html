@@ -566,6 +566,33 @@
       .inc-note{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
       .hero .hwarn{display:inline-flex;align-items:center;gap:5px;background:var(--danger);color:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;margin:8px 6px 0 0;position:relative;z-index:1}
       :root[data-theme="dark"] .hero .hwarn{background:#e11d48}
+      /* ===== เฟส 4: หาคนแลกเวรแบบเต็มจอ ===== */
+      .sheet-full{position:fixed;inset:0;z-index:150;background:var(--page);display:flex;flex-direction:column;animation:slideUp .22s ease}
+      .sf-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--nav-bg);
+               -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);flex:none}
+      .sf-title{flex:1;text-align:center;font-size:16.5px;font-weight:700;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .sf-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(24px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+      .sf-pin{position:sticky;top:-12px;z-index:2;margin:-12px -14px 12px;padding:12px 14px 10px;background:var(--bg)}
+      .pin-card{display:flex;gap:12px;align-items:center;background:var(--acbg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+      .pin-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ac)}
+      .pin-card .pk{font-size:12.5px;color:var(--muted);font-weight:600}
+      .pin-card .pn{font-size:16px;font-weight:700;color:var(--ink)}
+      .pin-card .pd{font-size:13px;color:var(--muted);margin-top:1px}
+      .pin-card .pf{margin-left:auto;font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap}
+      .sf-seg{margin:0 0 12px}
+      .sf-seg .seg-b{min-height:42px;font-size:13.5px}
+      .cand .rq-top{margin-bottom:2px}
+      .cand .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      .cand .acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:11px}
+      .cand .acts button{min-height:46px;border-radius:12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px}
+      .cand .a-sec{background:var(--card-2);color:var(--ink);border:1px solid var(--line)}
+      .cand .a-pri{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--cta);color:#fff;border:none;box-shadow:var(--cta-shadow)}
+      .cand .a-pri:disabled{opacity:.7}
+      .cand .a-sent{background:var(--green-bg);color:var(--green);border:1px solid var(--green);box-shadow:none}
+      .cand.sent{box-shadow:inset 0 0 0 2px var(--green),var(--shadow)}
+      .swap-loading{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+      body.sheet-open{overflow:hidden}
+      .toast{z-index:250}                              /* เห็น toast เหนือแผ่นเต็มจอ */
     </style>
   </head>
   <body>
@@ -774,6 +801,23 @@
     </div>
     </div><!-- /#app -->
     <div class="toast" id="toast"></div>
+    <div id="swapSheet" class="sheet-full" style="display:none" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+      <div class="sf-head">
+        <button type="button" class="icon-btn" onclick="closeSwapSheet()" aria-label="ปิด"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="sf-title" id="swapTitle">หาคนแลกเวร</div>
+        <span style="width:44px;flex:none"></span>
+      </div>
+      <div class="sf-scroll">
+        <div class="sf-pin" id="swapPin"></div>
+        <div class="seg sf-seg" id="swapSeg" style="display:none">
+          <button type="button" class="seg-b active" data-f="all" onclick="swapFilter('all')">ทั้งหมด</button>
+          <button type="button" class="seg-b" data-f="swap" onclick="swapFilter('swap')">สลับเวร</button>
+          <button type="button" class="seg-b" data-f="give" onclick="swapFilter('give')">ฝากเวร</button>
+        </div>
+        <div id="swapList"></div>
+        <p class="sub-note" style="text-align:center">ℹ️ ระบบเสนอรายชื่อเท่านั้น ไม่ได้แก้ตารางจริง — ตกลงกันแล้วต้องแก้ตารางกับผู้จัดตาราง</p>
+      </div>
+    </div>
     <div id="dayModal" class="modal" style="display:none" onclick="if(event.target===this)closeDay()">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
         <div class="modal-head"><span id="dayTitle"></span><button type="button" class="modal-x" onclick="closeDay()" aria-label="ปิด">✕</button></div>
@@ -1060,7 +1104,7 @@
           .withFailureHandler(function(err){btn.disabled=false;btn.innerHTML=ic('login',18)+' เข้าสู่ระบบ';toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .login(name,pin,deviceLabel());
       }
-      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;HOME_DATA=null;lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
+      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;clearAuth();AUTH=null;dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
       function doChangePin(){
         if(!AUTH){toast('กรุณาเข้าสู่ระบบก่อน');return;}
         var oldp=(document.getElementById('cpOld').value||'').trim();
@@ -1478,70 +1522,107 @@
       function emptyState(e,msg){var d=el('div','empty');d.appendChild(el('span','e',e));d.appendChild(document.createTextNode(msg));return d;}
 
       function findSwap(idx){findSwapRow(currentShiftData[idx]);}
+      /* ===== หาคนแลกเวร (เต็มจอ) ===== */
+      var SWAP_ROW=null,SWAP_CANDS=[],SWAP_FILTER='all',SWAP_REQ=0,SWAP_SENT={};   // SWAP_SENT: คำขอที่ส่งแล้วในรอบนี้ (เวร|คู่)
+      function sentKey(row,partner){return (row.dateKey||'')+'|'+(row.category||'')+'|'+(row.shiftCode||'')+'|'+partner;}
       function findSwapRow(row){
         var name=(AUTH&&AUTH.name)||document.getElementById('empName').value.trim();
-        var area=document.getElementById('swapArea'),body=document.getElementById('swapBody');
-        area.style.display='block';
-        document.getElementById('swapHead').textContent='ผู้แลกเวร: '+row.note;
-        body.innerHTML='<div class="loading"><div class="spin"></div><p style="margin-top:10px">กำลังหาคนแลกเวร...</p></div>';
-        area.scrollIntoView({behavior:'smooth'});
+        SWAP_ROW=row;SWAP_CANDS=[];SWAP_FILTER='all';var req=++SWAP_REQ;
+        openSwapSheet();
+        var meta=todMeta(row.start,row.note),pin=document.getElementById('swapPin');pin.innerHTML='';
+        var pc=el('div','pin-card tod-'+meta.key),pl=el('div');
+        pl.appendChild(el('div','pk','เวรที่จะแลก'));pl.appendChild(el('div','pn',meta.emoji+' '+row.note));
+        pl.appendChild(el('div','pd',(row.dateLabel||row.date||'')+' · '+row.start+'–'+row.end));pc.appendChild(pl);
+        pc.appendChild(el('div','pf',Number(row.fee||0).toLocaleString()+'฿'));pin.appendChild(pc);
+        if(row.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(row.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));pin.appendChild(al);}
+        document.getElementById('swapSeg').style.display='none';
+        var list=document.getElementById('swapList');list.innerHTML='';
+        var ld=el('div','swap-loading');ld.innerHTML='<div class="spin"></div><p style="margin-top:12px">กำลังหาคนที่แลกได้โดยไม่เกิดปัญหาใหม่…</p>';list.appendChild(ld);
         google.script.run
           .withSuccessHandler(function(res){
-            if(res&&res.authRequired){body.innerHTML='';body.appendChild(lockBox(res.message||'กรุณาเข้าสู่ระบบเพื่อดูรายชื่อผู้แลกเวร'));return;}
-            if(!res||!res.success){body.innerHTML='';body.appendChild(emptyState('⚠️',(res&&res.message)||'ค้นหาไม่สำเร็จ'));return;}
-            if(!res.candidates||!res.candidates.length){body.innerHTML='';body.appendChild(emptyState('🤔','ไม่พบคนที่ว่างและแลกแล้วไม่เกิดปัญหาใหม่'));return;}
-            body.innerHTML='';res.candidates.forEach(function(c){body.appendChild(candCard(c));});
+            if(req!==SWAP_REQ)return;list.innerHTML='';
+            if(res&&res.authRequired){list.appendChild(lockBox(res.message||'กรุณาเข้าสู่ระบบเพื่อดูรายชื่อผู้แลกเวร'));return;}
+            if(!res||!res.success){list.appendChild(emptyState('⚠️',(res&&res.message)||'ค้นหาไม่สำเร็จ'));return;}
+            SWAP_CANDS=res.candidates||[];
+            if(!SWAP_CANDS.length){list.appendChild(emptyState('🤔','ไม่พบคนที่ว่างและแลกแล้วไม่เกิดปัญหาใหม่'));return;}
+            renderSwapList();
           })
-          .withFailureHandler(function(err){body.innerHTML='';body.appendChild(emptyState('⚠️','ผิดพลาด: '+(err&&err.message?err.message:err)));})
+          .withFailureHandler(function(err){if(req!==SWAP_REQ)return;list.innerHTML='';list.appendChild(emptyState('⚠️',(err&&err.message)||'ค้นหาไม่สำเร็จ กรุณาลองใหม่'));})
           .findSwapCandidates(row,name,AUTH);
       }
+      function isGive(c){return c.swapType==='oneway'||!(c.takes&&c.takes.length);}
+      function swapFilter(f){SWAP_FILTER=f;renderSwapList();}
+      function renderSwapList(){
+        var nAll=SWAP_CANDS.length,nGive=SWAP_CANDS.filter(isGive).length,nSwap=nAll-nGive;
+        var seg=document.getElementById('swapSeg');seg.style.display=(nGive&&nSwap)?'flex':'none';
+        var labels={all:'ทั้งหมด ('+nAll+')',swap:'สลับเวร ('+nSwap+')',give:'ฝากเวร ('+nGive+')'};
+        [].forEach.call(seg.querySelectorAll('.seg-b'),function(b){var f=b.getAttribute('data-f');b.textContent=labels[f];b.classList.toggle('active',f===SWAP_FILTER);b.setAttribute('aria-pressed',f===SWAP_FILTER?'true':'false');});
+        var list=document.getElementById('swapList');list.innerHTML='';
+        SWAP_CANDS.filter(function(c){return SWAP_FILTER==='all'||(SWAP_FILTER==='give')===isGive(c);}).forEach(function(c){list.appendChild(candCard(c));});
+      }
+      function openSwapSheet(){
+        var s=document.getElementById('swapSheet');s.style.display='flex';document.body.classList.add('sheet-open');
+        try{if(history.state&&history.state.sheet==='day'){hideDay();history.replaceState({sheet:'swap'},'');}else history.pushState({sheet:'swap'},'');}catch(e){}
+        var sc=s.querySelector('.sf-scroll');if(sc)sc.scrollTop=0;
+      }
+      function hideSwapSheet(){document.getElementById('swapSheet').style.display='none';document.body.classList.remove('sheet-open');SWAP_REQ++;}
+      function closeSwapSheet(){if(history.state&&history.state.sheet==='swap'){try{history.back();return;}catch(e){}}hideSwapSheet();}
+      window.addEventListener('popstate',function(){var st=history.state;if(!(st&&st.sheet==='swap')&&document.getElementById('swapSheet').style.display==='flex')hideSwapSheet();});
       function lockBox(msg){var d=el('div','lock');d.innerHTML='🔒';var p=el('p',null,msg);p.style.marginTop='8px';d.appendChild(p);return d;}
 
       function candCard(c){
-        var d=el('div','cc');
-        var head=el('div','cc-head');var av=el('div','cc-av');av.innerHTML=avatarHTML(c.avatar);head.appendChild(av);head.appendChild(el('div','nm',c.name));d.appendChild(head);
-        var chips=el('div','chips');
-        chips.appendChild(el('span','chip ch-type',c.swapTypeLabel));
-        if(c.mutualFix)chips.appendChild(el('span','chip ch-mutual','✨ ได้ทั้งคู่'));
-        if(c.isFree)chips.appendChild(el('span','chip ch-free','🟢 ว่าง'));
-        if(c.hasShiftThatDay)chips.appendChild(el('span','chip ch-travel','🚗 มีเวรวันนั้น'));
-        d.appendChild(chips);
-
-        var flow=el('div','flow');
-        flow.appendChild(el('div','give','🔻 แลกเวร: '+c.give.note+' • '+c.give.dateLabel+' ('+Number(c.give.fee).toLocaleString()+'฿)'));
-        if(c.takes&&c.takes.length){
-          flow.appendChild(el('div','take','🔺 กับเวร: '+c.takes.map(function(t){return t.note+' • '+t.dateLabel+' ('+Number(t.fee).toLocaleString()+'฿)';}).join('  +  ')));
-          var dl=Number(c.feeDelta)||0,sgn=dl>0?'+':(dl<0?'-':'');
-          flow.appendChild(el('div','sum','💰 รับรวม '+Number(c.feeTake).toLocaleString()+'฿ / ให้ '+Number(c.feeGive).toLocaleString()+'฿ (ผลต่าง '+sgn+Math.abs(dl).toLocaleString()+'฿)'));
-        }else{
-          var tk=el('div','give','🔺 ผู้รับรับเวรนี้ไป (คุณไม่ได้ค่าเวร)');flow.appendChild(tk);
-        }
-        d.appendChild(flow);
-
-        var row=el('div','ico-row');
-        row.appendChild(icoBtn('edit','ข้อความ',function(){openMsg(c);}));
-        row.appendChild(icoBtn('chat','แชท',function(){startDM(c.name);}));
-        row.appendChild(icoBtn('save','ขอแลกเวร',function(){logSwap(c);},true));
-        d.appendChild(row);
+        var d=el('div','cc cand'),give=isGive(c),key=sentKey(SWAP_ROW||c.give,c.name),sent=!!SWAP_SENT[key];
+        if(sent)d.classList.add('sent');
+        var top=el('div','rq-top');var av=el('div','cc-av');av.innerHTML=avatarHTML(c.avatar);top.appendChild(av);
+        var who=el('div','rq-who');who.appendChild(el('div','nm',c.name));who.appendChild(el('div','rq-time',c.swapTypeLabel||''));top.appendChild(who);
+        if(sent)top.appendChild(el('span','pill ok','ส่งแล้ว'));
+        d.appendChild(top);
+        var tags=el('div','tags');
+        if(c.mutualFix)tags.appendChild(el('span','chip ch-mutual','✨ ได้ทั้งคู่ — ช่วยแก้เวรติดปัญหาของอีกฝ่ายด้วย'));
+        if(c.hasShiftThatDay)tags.appendChild(el('span','chip ch-travel','มีเวรอื่นวันเดียวกัน'));
+        if(tags.children.length)d.appendChild(tags);
+        var takeTxt=give?'':c.takes.map(function(t){return t.note+' · '+t.dateLabel;}).join(' + ');
+        var v={getTxt:takeTxt,getFee:give?0:Number(c.feeTake)||0,getNone:'ไม่ได้เวรคืน (ฝากให้รับแทน — ไม่ได้ค่าเวรนี้)',
+               giveTxt:c.give.note+' · '+c.give.dateLabel,giveFee:Number(c.feeGive)||0,giveNone:''};
+        d.appendChild(reqRows(v));
+        var net=(give?0:Number(c.feeTake)||0)-(Number(c.feeGive)||0),nt=el('div','rq-net');nt.appendChild(document.createTextNode('ค่าเวรสุทธิของคุณ '));
+        nt.appendChild(el('b',null,net>0?'+'+baht(net):net<0?'−'+baht(-net):'เท่าเดิม'));d.appendChild(nt);
+        var acts=el('div','acts');
+        var bChat=el('button','a-sec');bChat.type='button';bChat.innerHTML=ic('chat',16)+' แชท';bChat.onclick=function(){startDM(c.name);};
+        var bMsg=el('button','a-sec');bMsg.type='button';bMsg.innerHTML=ic('edit',16)+' ข้อความ';bMsg.onclick=function(){openMsg(c);};
+        var bReq=el('button',sent?'a-sent':'a-pri');bReq.type='button';
+        if(sent){bReq.innerHTML=ic('check',16)+' ส่งคำขอแล้ว';bReq.disabled=true;}
+        else{bReq.innerHTML=ic('send',16)+' ส่งคำขอ';bReq.onclick=function(){confirmSendReq(c,v,bReq);};}
+        acts.appendChild(bChat);acts.appendChild(bMsg);acts.appendChild(bReq);d.appendChild(acts);
         return d;
+      }
+      function confirmSendReq(c,v,btn){
+        var body=el('div');body.appendChild(reqRows(v));
+        body.appendChild(el('p','sub-note',c.name+' จะเห็นคำขอในหน้า "แลกเวร" ของแอป และตอบตกลง/ปฏิเสธได้'));
+        askConfirm('ส่งคำขอแลกเวรถึง '+c.name+'?',body,'ส่งคำขอ','resp-ok').then(function(yes){if(yes)logSwap(c,btn);});
       }
       function icoBtn(name,t,fn,save){var b=el('button','ico'+(save?' save':''));b.innerHTML=ic(name,18);b.appendChild(document.createTextNode(t));b.onclick=fn;return b;}
       function copyText(t){if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('📋 คัดลอกข้อความแล้ว');});}else{prompt('คัดลอกข้อความนี้:',t);}}
       function openLink(url){try{var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){try{window.open(url,'_blank');}catch(e2){}}}
 
-      function logSwap(c){
+      function logSwap(c,btn){
         var req={requester:(AUTH&&AUTH.name)||document.getElementById('empName').value.trim(),partner:c.name,
           giveNote:c.give.note,giveDate:c.give.dateLabel,
           takeSummary:(c.takes&&c.takes.length)?c.takes.map(function(t){return t.note+' ('+t.dateLabel+')';}).join(' + '):'(ฝากทางเดียว)',
           feeGive:c.feeGive,feeTake:c.feeTake,swapType:c.swapTypeLabel,
           giveShift:{dateKey:c.give.dateKey,category:c.give.category,shiftCode:c.give.shiftCode},
           takeShifts:(c.takes||[]).map(function(t){return {dateKey:t.dateKey,category:t.category,shiftCode:t.shiftCode};})};
+        if(btn){btn.disabled=true;btn.textContent='กำลังส่ง…';}
         google.script.run
           .withSuccessHandler(function(res){
-            if(res&&res.success)toast('📝 บันทึกคำขอแล้ว'+(res.emailed?' · แจ้งอีเมลแล้ว':''));
-            else if(res&&res.authRequired)toast('กรุณาเข้าสู่ระบบก่อน');
-            else toast((res&&res.message)||'บันทึกไม่สำเร็จ');})
-          .withFailureHandler(function(e){toast('ผิดพลาด: '+(e&&e.message?e.message:e));})
+            if(res&&(res.success||res.duplicate)){
+              SWAP_SENT[sentKey(SWAP_ROW||c.give,c.name)]=true;
+              toast(res.success?'📨 ส่งคำขอถึง '+c.name+' แล้ว':(res.message||'ส่งคำขอนี้ไปแล้ว'));
+              if(document.getElementById('swapSheet').style.display==='flex')renderSwapList();
+            }
+            else{if(btn){btn.disabled=false;btn.innerHTML=ic('send',16)+' ส่งคำขอ';}
+              toast(res&&res.authRequired?'กรุณาเข้าสู่ระบบก่อน':((res&&res.message)||'ส่งคำขอไม่สำเร็จ'));}})
+          .withFailureHandler(function(e){if(btn){btn.disabled=false;btn.innerHTML=ic('send',16)+' ส่งคำขอ';}toast((e&&e.message)||'ส่งไม่สำเร็จ กรุณาลองใหม่');})
           .logSwapRequest(req,AUTH);
       }
 
@@ -1727,7 +1808,7 @@
           if(s.isError){var al=el('div','alert');al.innerHTML=ic('warn',18);al.appendChild(document.createTextNode(' '+String(s.status||'ติดปัญหา').replace(/⚠️\s*/g,'')));it.appendChild(al);}
           if(!(s.startMs<=now)){
             var btn=el('button',s.isError?'mini-btn':'mini-btn2');btn.type='button';btn.innerHTML=ic('swap',16)+' '+(s.isError?'หาคนแลกเวร':'อยากแลกเวรนี้');
-            btn.onclick=function(){closeDay();showTab('search');setTimeout(function(){findSwapRow(s);},60);};it.appendChild(btn);
+            btn.onclick=function(){findSwapRow(s);};it.appendChild(btn);
           }
           body.appendChild(it);
         });

@@ -58,6 +58,23 @@
       if (hit) hit.status = args[1];
       return new Promise(function (r) { setTimeout(function () { r({ success: true }); }, 500); });
     }
+    if (fn === 'findSwapCandidates') {
+      var t = args[0], sh = function (d, note, st, en, fee) { var dt = new Date(base.getTime() + d * DAY); return { date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
+        dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }), note: note, start: st, end: en, fee: fee, category: 'General', shiftCode: note }; };
+      var give = { date: t.date, dateKey: t.dateKey, dateLabel: t.dateLabel || t.date, note: t.note, start: t.start, end: t.end, fee: t.fee, category: t.category, shiftCode: t.shiftCode };
+      var c = [
+        { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'สลับเวร (ประเภทเดียวกัน)', mutualFix: true, hasShiftThatDay: false, give: give, takes: [sh(9, 'เวรดึก', '00:00', '08:00', 1700)], feeGive: t.fee, feeTake: 1700 },
+        { name: 'ปิติ', swapType: 'twoway', swapTypeLabel: 'สลับเวร (ช่วงเวลาเดียวกัน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [sh(11, 'CT เวรบ่าย', '16:00', '24:00', 1100)], feeGive: t.fee, feeTake: 1100 },
+        { name: 'ชูใจ', swapType: 'bundle', swapTypeLabel: 'สลับ 1 แลก 2 เวร', mutualFix: false, hasShiftThatDay: false, give: give, takes: [sh(15, 'U/S เวรเช้า', '08:00', '16:00', 800), sh(18, 'Premium (เช้า)', '08:00', '12:00', 1000)], feeGive: t.fee, feeTake: 1800 },
+        { name: 'วิชัย', swapType: 'oneway', swapTypeLabel: 'ฝากเวร (จ้าง/ฝากให้รับเวร)', mutualFix: false, hasShiftThatDay: false, give: give, takes: [], feeGive: t.fee, feeTake: 0 },
+        { name: 'ธนา', swapType: 'oneway', swapTypeLabel: 'ฝากเวร (จ้าง/ฝากให้รับเวร)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [], feeGive: t.fee, feeTake: 0 }];
+      return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: c }); }, 700); });
+    }
+    if (fn === 'logSwapRequest') {
+      window.__sentReqs = window.__sentReqs || {}; var k = args[0].partner + '|' + args[0].giveShift.dateKey;
+      var dup = !!window.__sentReqs[k]; window.__sentReqs[k] = true;
+      return new Promise(function (r) { setTimeout(function () { r(dup ? { success: false, duplicate: true, message: 'มีคำขอแลกเวรนี้กับคุณ' + args[0].partner + ' ค้างอยู่แล้ว' } : { success: true, id: 'SWX' }); }, 500); });
+    }
     if (fn === 'poll') {
       var pend = window.__reqStore.filter(function (x) { return x.partner === ME && x.status === 'เสนอ'; }).length;
       return Promise.resolve({ success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 2, threads: [], pendingIn: pend } });
