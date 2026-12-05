@@ -31,7 +31,8 @@
   // Functions the page may call (must match API_ in Api.gs). Writes get 3 attempts, reads 2.
   var READS = ['verifyPin', 'validateSession', 'listDevices', 'bootstrap', 'poll', 'searchShiftsWeb', 'findSwapCandidates',
     'getSwapRequests', 'getSwapMessages', 'getChatSummary', 'getStaffNames', 'startDirectChat', 'getMyProfile', 'getBoard',
-    'refreshIndex', 'indexStatus', 'getOnDuty', 'getNotifications', 'planPairWith', 'adminHealth', 'adminDevices'];
+    'refreshIndex', 'indexStatus', 'getNotifications', 'planPairWith', 'adminHealth', 'adminDevices', 'myDashboard',
+    'adminDashboard'];
   var WRITES = ['login', 'logout', 'logoutAll', 'revokeDevice', 'logSwapRequest', 'updateSwapRequest', 'sendSwapMessage',
     'markChatRead', 'changePin', 'saveProfile', 'setDayOff', 'postGiveaway', 'claimGiveaway', 'cancelGiveaway',
     'markNotificationsRead', 'adminRefresh', 'adminResetPin', 'adminUnlock', 'adminBroadcast', 'adminDeleteBroadcast',
