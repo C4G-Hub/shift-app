@@ -111,3 +111,14 @@ test('deviceLabel names the device and browser', () => {
   const { win } = load(() => ({}));
   assert.equal(win.deviceLabel(), 'iPhone · Safari');
 });
+
+// The backend repo sits next to this one on the developer machine (it is not part of this public repo).
+const API_GS = new URL('../../backend/Api.gs', import.meta.url);
+test('google.script.run offers exactly the functions in API_ (Api.gs)', { skip: !fs.existsSync(API_GS) && 'backend/Api.gs not found' }, () => {
+  const src = fs.readFileSync(API_GS, 'utf8');
+  const block = src.slice(src.indexOf('var API_ = {'), src.indexOf('};', src.indexOf('var API_ = {')));
+  const api = [...block.matchAll(/^\s{2}(\w+):\s*\{/gm)].map(m => m[1]).sort();
+  const { win } = load(() => ({}));
+  assert.ok(api.length > 20);
+  assert.deepEqual([...win.Net.fns].sort(), api);
+});

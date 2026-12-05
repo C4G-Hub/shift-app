@@ -2,7 +2,8 @@
  * In the browser console of http://localhost:8787/next/ :
  *   var s=document.createElement('script');s.src='/tools/mock-api.js';document.head.appendChild(s);
  * Replaces Net.call in that tab only (nothing is sent anywhere) and opens the app as "ทดสอบ ธีม".
- * window.__calls lists the API calls the page made. Never loaded by the app itself. */
+ * window.__calls lists the API calls the page made. Never loaded by the app itself.
+ * Admin screens: open the page with ?admin=1, or run window.__mockAdmin(true). */
 (function () {
   var DAY = 864e5, base = new Date(); base.setHours(0, 0, 0, 0);
   // [start, end, note, fee, category] — names as the real rosters produce them; covers all 6 shift types
@@ -82,6 +83,69 @@
   };
   function later(v, ms) { return new Promise(function (r) { setTimeout(function () { r(v); }, ms || 400); }); }
   window.__calls = [];
+  /* ---- เฟส 5 + ผู้ดูแลระบบ: กระดิ่ง · ใครอยู่เวร · หน้าผู้ดูแล · แผนอยู่เวรกับ… (ชื่อสมมติทั้งหมด) ---- */
+  var ADMIN = /[?&]admin=1/.test(location.search);
+  window.__mockAdmin = function (on) { ADMIN = !!on; AUTH.admin = ADMIN; applyAdmin(); };
+  var STAFF = ['กมล', 'ขวัญ', 'จิรา', 'ชูใจ', 'ฐิติ', 'ธนา', 'ปิติ', 'มานี', 'วิชัย', 'ศิริ', 'สมจิตร', 'สมหญิง'];
+  function dk(off) { return lk(new Date(base.getTime() + off * DAY)); }
+  var NF_SEEN = now - 25 * 36e5, ANNS = [{ id: 'A1', time: now - 20 * 6e4, text: 'คืนวันจันทร์นี้ 22:00–22:30 ระบบปิดปรับปรุงชั่วคราว ระหว่างนั้นเปิดแอปไม่ได้ ขออภัยในความไม่สะดวกครับ' }];
+  function nfItems() {
+    var x = ANNS.map(function (a) { return { id: a.id, kind: 'announce', time: a.time, icon: '📣', title: 'ประกาศจากผู้ดูแลระบบ', sub: a.text, go: null }; }).concat([
+      { id: 'R1', kind: 'roster', time: now - 42 * 6e4, icon: '📅', title: 'ตารางเวรของคุณเปลี่ยน 2 รายการ', sub: '➕ ' + thd(8) + ': ได้เวร Portable1 (บ่าย) 16:00–24:00\n🔁 ' + thd(12) + ': Gen ER1 (เช้า) 08:00–16:00 → CT ER1 (บ่าย) 16:00–24:00', go: { tab: 'cal', dateKey: dk(8) } },
+      { id: 'q1', kind: 'req_in', time: now - 25 * 6e4, icon: '📨', title: 'คุณมานี ขอแลกเวรกับคุณ', sub: 'เวรดึก CRT วันศุกร์ที่ 4 ธ.ค. 2569', go: { tab: 'req' } },
+      { id: 'a1', kind: 'req_ok', time: now - 26 * 36e5, icon: '✅', title: 'คุณปิติ ตกลงแลกเวรแล้ว', sub: 'CT เวรบ่าย วันเสาร์ที่ 12 ธ.ค. 2569 · อย่าลืมแก้ตารางเวรจริง', go: { tab: 'req' } },
+      { id: 'a2', kind: 'req_no', time: now - 28 * 36e5, icon: '❌', title: 'คุณธนา ปฏิเสธคำขอแลกเวร', sub: 'เหตุผล: วันนั้นต้องไปต่างจังหวัด ขอโทษด้วยครับ', go: { tab: 'req' } },
+      { id: 'b1', kind: 'board', time: now - 50 * 36e5, icon: '📢', title: 'คุณวิชัย ยกเวรให้ทุกคน', sub: 'Gen ER2 (เช้า) ' + thd(5), go: { tab: 'req' } },
+      { id: 'a3', kind: 'req_exp', time: now - 74 * 36e5, icon: '⌛', title: 'คำขอแลกเวรกับคุณชูใจ หมดอายุ', sub: 'U/S เวรเช้า วันอังคารที่ 8 ธ.ค. 2569', go: { tab: 'req' } },
+      { id: 'P1', kind: 'published', time: now - 6 * 864e5, icon: '🗓️', title: 'ตารางเวรเดือน ม.ค. 2570 ออกแล้ว · คุณมี 14 เวร', sub: 'แตะเพื่อดูในตารางเวร', go: { tab: 'cal', dateKey: dk(27) } }]);
+    x.sort(function (a, b) { return b.time - a.time; });
+    return x;
+  }
+  function thd(off) { var d = new Date(base.getTime() + off * DAY); return ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][d.getDay()] + ' ' + d.getDate() + ' ' + THAI_MON[d.getMonth()]; }
+  function nfCount() {
+    var u = 0, r = 0, ann = null;
+    nfItems().forEach(function (i) { if (i.time <= NF_SEEN || i.kind === 'board') return; u++; if (i.kind === 'roster' || i.kind === 'published') r++; if (i.kind === 'announce' && !ann) ann = { id: i.id, text: i.sub.slice(0, 80) }; });
+    var o = { unread: u, roster: r }; if (ann) o.ann = ann; return o;
+  }
+  // ใครอยู่เวร: [group, note, start, end, category, people] — คุณอยู่ช่วงที่ครอบเวลาตอนนี้
+  function dutyList(key) {
+    var d0 = new Date(key + 'T00:00:00').getTime(), seed = +key.slice(8, 10), h = new Date().getHours();
+    var mine = key === lk(new Date()) ? (h < 8 ? 'n' : h < 16 ? 'd' : 'e') : '';
+    function pick(i) { return STAFF[(seed * 3 + i) % STAFF.length]; }
+    var T = [['Portable', 'Portable1 (เช้า)', '08:00', '16:00', 'CRT', [pick(0)]], ['Portable', 'Portable2 (เช้า)', '08:00', '16:00', 'CRT', [mine === 'd' ? ME : pick(1)]],
+      ['GEN ER', 'Gen ER1 (เช้า)', '08:00', '16:00', 'CRT', [pick(2)]], ['CT ER', 'CT ER1 (เช้า)', '08:00', '16:00', 'CRT', [pick(3)]],
+      ['Portable', 'Portable1 (บ่าย)', '16:00', '24:00', 'CRT', [pick(4)]], ['Portable', 'Portable2 (บ่าย)', '16:00', '24:00', 'CRT', [mine === 'e' ? ME : pick(5)]],
+      ['GEN ER', 'Gen ER1 (บ่าย)', '16:00', '24:00', 'CRT', [pick(6)]], ['CT ER', 'CT ER1 (บ่าย)', '16:00', '24:00', 'CRT', [pick(7)]],
+      ['Portable', 'Portable1 (ดึก)', '00:00', '08:00', 'CRT', [mine === 'n' ? ME : pick(8)]], ['GEN ER', 'Gen ER1 (ดึก)', '00:00', '08:00', 'CRT', [pick(9)]],
+      ['GEN IPD', 'Gen IPD1 (On-call)', '16:00', '08:00', 'CRT', [pick(10)]], ['CT IPD', 'CT IPD1 (On-call)', '16:00', '08:00', 'CRT', [pick(11)]],
+      ['Premium', 'Premium (เช้า)', '08:00', '12:00', 'Premium', [pick(1), pick(5)]], ['Premium', 'Premium (บ่าย)', '12:00', '16:00', 'Premium', [pick(2), pick(6)]],
+      ['G:EX-OPD', 'คลินิกพิเศษ EX-OPD3 (เช้ามาก)', '07:30', '12:00', 'General', [pick(3)]], ['', 'คลินิกพิเศษ U/S (เช้า)', '08:00', '16:00', 'General', [pick(7)]]];
+    var out = [];
+    T.forEach(function (t) {
+      var a = d0 + (+t[2].split(':')[0]) * 36e5 + (+t[2].split(':')[1]) * 6e4, b = d0 + (+t[3].split(':')[0]) * 36e5; if (b <= a) b += DAY;
+      t[5].forEach(function (n) { out.push({ n: n, me: n === ME, category: t[4], shiftCode: t[1], note: t[1], group: t[0], start: t[2], end: t[3], startMs: a, endMs: b }); });
+    });
+    return out.sort(function (x, y) { return x.startMs - y.startMs; });
+  }
+  function pairPlan(X, days) {
+    var mineAt = function (off) { return all.filter(function (r) { return r.dateKey === dk(off); })[0]; };
+    var sh = function (off, note, st, en, fee, cat, co) { var dt = new Date(base.getTime() + off * DAY), a = dt.getTime() + (+st.split(':')[0]) * 36e5, b = dt.getTime() + (+en.split(':')[0]) * 36e5; if (b <= a) b += DAY;
+      return { date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt), dateLabel: dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }), note: note, start: st, end: en, fee: fee, category: cat || 'CRT', shiftCode: note, startMs: a, endMs: b, co: co }; };
+    var g1 = mineAt(5) || all[all.length - 1], g2 = mineAt(17) || g1, g3 = mineAt(11) || g1;
+    function cd(name, give, take, label, extra) { return Object.assign({ name: name, swapType: 'twoway', swapTypeLabel: label, give: give, gives: [give], takes: [take], feeGive: give.fee, feeTake: take.fee, mutualFix: false, hasShiftThatDay: false }, extra || {}); }
+    var plans = [
+      { xShift: sh(6, 'Portable1 (บ่าย)', '16:00', '24:00', 1100), group: 'Portable', already: false, options: [
+        cd('ปิติ', g1, sh(6, 'Portable2 (บ่าย)', '16:00', '24:00', 1100, 'CRT', [{ n: X, s: 'Portable1 (บ่าย)' }, { n: 'วิชัย', s: 'Portable3 (บ่าย)' }]), 'แลกเวร (ช่วงเวลาเดียวกัน)', { fixesMine: true }),
+        cd('ศิริ', g3, sh(6, 'Portable3 (บ่าย)', '16:00', '24:00', 1100, 'CRT', [{ n: X, s: 'Portable1 (บ่าย)' }, { n: 'ปิติ', s: 'Portable2 (บ่าย)' }]), 'แลกเวร (ประเภทเดียวกัน)', { pendingAsks: 1 })] },
+      { xShift: sh(10, 'Gen ER1 (ดึก)', '00:00', '08:00', 1700), group: 'GEN ER', already: true, mine: sh(10, 'Portable4 (ดึก)', '00:00', '08:00', 1700), options: [] },
+      { xShift: sh(15, 'Premium (เช้า)', '08:00', '12:00', 1000, 'Premium'), group: 'Premium', already: false, options: [] },
+      { xShift: sh(19, 'CT ER1 (เช้า)', '08:00', '16:00', 1200), group: 'CT ER', already: false, options: [
+        cd('จิรา', g2, sh(19, 'CT ER2 (เช้า)', '08:00', '16:00', 1200, 'CRT', [{ n: X, s: 'CT ER1 (เช้า)' }]), 'แลกเวร (ค่าเวรใกล้กัน)', { hasShiftThatDay: true, sameDayShifts: ['Portable1 (ดึก)'] })] }];
+    var n = days === 14 ? 2 : plans.length;
+    plans = plans.slice(0, n);
+    return { success: true, target: X, days: days, total: n, shown: n, reachable: plans.filter(function (p) { return p.already || p.options.length; }).length, plans: plans, asOf: Date.now() - 4 * 6e4 };
+  }
+  function adminOnly() { return ADMIN ? null : { success: false, message: 'เฉพาะผู้ดูแลระบบ' }; }
   window.Net.call = function (fn, args) {
     window.__calls.push(fn + ' ' + (args[1] || '') + ' ' + (args[2] || ''));
     if (fn === 'searchShiftsWeb') {
@@ -90,6 +154,7 @@
       var res = rows.length ? { success: true, data: rows, totalFee: rows.reduce(function (x, y) { return x + y.fee; }, 0), warnings: [],
         isSelf: String(args[0]).trim() === ME, dataAsOf: Date.now() - 5 * 6e4 } : { success: false, message: 'ไม่พบเวรในช่วงเวลาที่เลือกครับ' };
       if (String(args[0]).trim() === ME) { var off = {}; Object.keys(window.__off).forEach(function (k) { var t = new Date(k + 'T00:00:00').getTime(); if (t >= a && t < b) off[k] = window.__off[k]; }); if (Object.keys(off).length) res.daysOff = off; }
+      if (String(args[0]).trim() !== ME && !ADMIN && res.success) { res.data = res.data.map(function (x) { var y = Object.assign({}, x); delete y.fee; return y; }); res.totalFee = null; res.feeHidden = true; }
       return new Promise(function (r) { setTimeout(function () { r(res); }, 400); });
     }
     if (fn === 'getSwapRequests') return new Promise(function (r) { setTimeout(function () { r(window.__mockReqs()); }, 300); });
@@ -148,6 +213,7 @@
       var pend = window.__reqStore.filter(function (x) { return x.partner === ME && x.status === 'เสนอ'; }).length;
       var pr = { success: true, ver: 'v' + pend, summary: { success: true, totalUnread: 2, threads: [], pendingIn: pend }, bv: 'b' + bv };
       if (String(args[2]) !== pr.bv) pr.board = { v: pr.bv, open: boardOpen() };
+      pr.notif = nfCount();
       return Promise.resolve(pr);
     }
     if (fn === 'getSwapMessages') {
@@ -193,9 +259,31 @@
       return later({ success: true, requestId: 'SWY', author: p.author, warning: clashOf(p) ? 'เวรนี้ชนหรือต่อกับเวรของคุณ' : '' }, 600);
     }
     if (fn === 'cancelGiveaway') { var q = window.__board.filter(function (x) { return x.id === args[1]; })[0]; if (q) q.status = 'cancelled'; bv++; return later({ success: true }, 400); }
+    if (fn === 'getStaffNames') return later({ success: true, names: STAFF.map(function (n) { return { name: n, avatar: '' }; }) }, 300);
+    if (fn === 'getNotifications') { var it = nfItems().map(function (i) { i.unread = i.time > NF_SEEN; return i; }), c0 = nfCount(); return later({ success: true, items: it, unread: c0.unread, roster: c0.roster, seenAt: NF_SEEN }, 450); }
+    if (fn === 'markNotificationsRead') { NF_SEEN = Date.now(); return later({ success: true }, 300); }
+    if (fn === 'getOnDuty') return later({ success: true, dateKey: args[1], list: dutyList(args[1]), asOf: Date.now() - 6 * 6e4, warnings: [] }, 450);
+    if (/^admin|^planPairWith$/.test(fn)) { var no = adminOnly(); if (no) return later(no, 300); }
+    if (fn === 'planPairWith') return later(pairPlan(args[1], args[2]), 900);
+    if (fn === 'adminHealth') {
+      var m0 = new Date(); var ym = function (k) { var d = new Date(m0.getFullYear(), m0.getMonth() + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+      return later({ success: true, build: '2026-12-06.p12', at: Date.now(), pinCount: 64, devices: 41, people: 37,
+        index: { mode: 'on', months: [{ ym: ym(0), asOf: now - 7 * 6e4, count: 1180, warn: [] }, { ym: ym(1), asOf: now - 7 * 6e4, count: 1012, warn: [] }, { ym: ym(2), asOf: now - 7 * 6e4, count: 0, warn: [] }, { ym: ym(3), missing: true }],
+          tick: { at: now - 7 * 6e4, ms: 8400, months: [ym(0), ym(1)] } },
+        unknownNames: [{ n: 'นศ.ฝึกงาน', count: 6 }],
+        notify: { on: true, last: { at: now - 7 * 6e4 }, months: [{ ym: ym(0), asOf: now, count: 980, halt: null }, { ym: ym(1), asOf: now, count: 640, halt: { halt: true, at: now - 7 * 6e4, oldN: 640, newN: 212, added: 30, removed: 458 } }] },
+        announcements: ANNS.slice().reverse() }, 500);
+    }
+    if (fn === 'adminRefresh') { var m1 = new Date(); return later({ success: true, cache: 'ok', months: [lk(m1).slice(0, 7), lk(new Date(m1.getFullYear(), m1.getMonth() + 1, 1)).slice(0, 7)], asOf: Date.now(), warnings: [] }, 1200); }
+    if (fn === 'adminDevices') return later({ success: true, name: args[1], devices: [{ label: 'iPhone · Safari (แอป)', createdAt: now - 20 * 864e5, lastSeenAt: now - 2 * 36e5 }], fails: args[1] === 'มานี' ? 5 : 0, locked: args[1] === 'มานี' }, 400);
+    if (fn === 'adminUnlock') return later({ success: true, name: args[1], wasLocked: args[1] === 'มานี', fails: args[1] === 'มานี' ? 5 : 0 }, 400);
+    if (fn === 'adminResetPin') return /^[0-9]{4,8}$/.test(String(args[2])) ? later({ success: true, name: args[1], revokedDevices: args[3] ? 1 : 0 }, 500) : later({ success: false, message: 'รหัสใหม่ต้องเป็นตัวเลข 4–8 หลัก' });
+    if (fn === 'adminBroadcast') { var na = { id: 'A' + Date.now(), time: Date.now(), text: String(args[1]).slice(0, 300) }; ANNS.push(na); return later({ success: true, id: na.id }, 500); }
+    if (fn === 'adminDeleteBroadcast') { ANNS = ANNS.filter(function (a) { return a.id !== args[1]; }); return later({ success: true }, 400); }
+    if (fn === 'adminAcceptNotifyBaseline') return later({ success: true, ym: args[1] }, 500);
     return Promise.resolve({ success: true, data: [], unchanged: true, mine: [], incoming: [] });
   };
-  window.AUTH = { v: 2, name: ME, t: 'mock', admin: false };
+  window.AUTH = { v: 2, name: ME, t: 'mock', admin: ADMIN };
   try { AUTH = window.AUTH; } catch (e) {}
   showApp();
 })();
