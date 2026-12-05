@@ -43,15 +43,17 @@
   var now = Date.now();
   window.__reqStore = [
     { id: 'R1', timeMs: now - 25 * 6e4, time: '', requester: 'มานี', partner: ME, giveNote: 'เวรดึก CRT', giveDate: 'วันศุกร์ที่ 4 ธ.ค. 2569',
-      takeSummary: 'U/S เวรเช้า (วันอังคารที่ 8 ธ.ค. 2569)', feeGive: 1700, feeTake: 800, status: 'เสนอ' },
+      takeSummary: 'U/S เวรเช้า (วันอังคารที่ 8 ธ.ค. 2569)', feeGive: 1700, feeTake: 800, status: 'เสนอ', expiresMs: now + 47 * 36e5 },
     { id: 'R2', timeMs: now - 3 * 36e5, time: '', requester: 'ปิติ', partner: ME, giveNote: 'คลินิก OR (เย็น)', giveDate: 'วันพุธที่ 9 ธ.ค. 2569',
-      takeSummary: '(ฝากทางเดียว)', feeGive: 1000, feeTake: 0, status: 'เสนอ' },
+      takeSummary: '(ฝากทางเดียว)', feeGive: 1000, feeTake: 0, status: 'เสนอ', expiresMs: now + 69 * 36e5 },
     { id: 'R3', timeMs: now - 26 * 36e5, time: '', requester: ME, partner: 'ชูใจ', giveNote: 'CT เวรบ่าย', giveDate: 'วันเสาร์ที่ 12 ธ.ค. 2569',
       takeSummary: 'CT เวรบ่าย (วันอาทิตย์ที่ 13 ธ.ค. 2569)', feeGive: 1100, feeTake: 1100, status: 'เสนอ' },
     { id: 'R4', timeMs: now - 50 * 36e5, time: '', requester: 'วิชัย', partner: ME, giveNote: 'U/S เวรเช้า', giveDate: 'วันจันทร์ที่ 30 พ.ย. 2569',
       takeSummary: '(ฝากทางเดียว)', feeGive: 800, feeTake: 0, status: 'ตกลง', rosterStatus: 'pending' },
     { id: 'R5', timeMs: 0, time: '20 พ.ย. 2569', requester: ME, partner: 'ธนา', giveNote: 'เวรดึก', giveDate: 'วันเสาร์ที่ 21 พ.ย. 2569',
-      takeSummary: '(ฝากทางเดียว)', feeGive: 1700, feeTake: 0, status: 'ปฏิเสธ' }];
+      takeSummary: '(ฝากทางเดียว)', feeGive: 1700, feeTake: 0, status: 'ปฏิเสธ', reason: 'วันนั้นต้องไปต่างจังหวัด ขอโทษด้วยครับ' },
+    { id: 'R6', timeMs: now - 30 * 36e5, time: '', requester: ME, partner: 'มานี', giveNote: 'CT เวรบ่าย', giveDate: 'วันเสาร์ที่ 12 ธ.ค. 2569',
+      takeSummary: '(ฝากทางเดียว)', feeGive: 1100, feeTake: 0, status: 'ยกเลิกอัตโนมัติ' }];
   window.__mockReqs = function () {
     var copy = JSON.parse(JSON.stringify(window.__reqStore));
     return { success: true, mine: copy.filter(function (x) { return x.requester === ME; }), incoming: copy.filter(function (x) { return x.partner === ME; }) };
@@ -93,7 +95,9 @@
     if (fn === 'getSwapRequests') return new Promise(function (r) { setTimeout(function () { r(window.__mockReqs()); }, 300); });
     if (fn === 'updateSwapRequest') {
       var all2 = window.__reqStore, hit = all2.filter(function (x) { return x.id === args[0]; })[0];
-      if (hit) hit.status = args[1];
+      if (hit && hit.id === 'R1' && args[1] === 'ตกลง')   // preview: the roster changed since มานี asked
+        return new Promise(function (r) { setTimeout(function () { r({ success: false, stale: true, message: 'ตารางล่าสุดเปลี่ยนไปแล้ว ถ้าแลกตอนนี้คุณ' + ME + ' จะติดปัญหา "เวลาทับซ้อน" ที่ คลินิกพิเศษ U/S (เช้า) วันที่ 8 ธ.ค. 2569' }); }, 500); });
+      if (hit) { hit.status = args[1]; if (args[1] === 'ปฏิเสธ' && args[3]) hit.reason = String(args[3]).slice(0, 200); }
       return new Promise(function (r) { setTimeout(function () { r({ success: true }); }, 500); });
     }
     if (fn === 'findSwapCandidates') {
@@ -115,12 +119,25 @@
         return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: pc, pack: { shifts: pk, fee: 2500, premiumFee: 2000, hasNight: true } }); }, 700); });
       }
       var c = [
-        { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ประเภทเดียวกัน)', mutualFix: true, hasShiftThatDay: false, give: give, takes: [sh(9, 'เวรดึก', '00:00', '08:00', 1700)], feeGive: t.fee, feeTake: 1700 },
-        { name: 'ปิติ', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ช่วงเวลาเดียวกัน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [sh(11, 'CT เวรบ่าย', '16:00', '24:00', 1100)], feeGive: t.fee, feeTake: 1100 },
-        { name: 'ชูใจ', swapType: 'bundle', swapTypeLabel: 'แลก 1 ต่อ 2 เวร', mutualFix: false, hasShiftThatDay: false, give: give, takes: [sh(15, 'U/S เวรเช้า', '08:00', '16:00', 800), sh(18, 'Premium (เช้า)', '08:00', '12:00', 1000)], feeGive: t.fee, feeTake: 1800 },
+        { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ประเภทเดียวกัน)', mutualFix: true, fixesMine: true, hasShiftThatDay: false, sameDayShifts: [], give: give,
+          partnerFixes: [{ flag: 'night_morning', flagText: 'ห้ามดึกต่อเช้า', date: give.date, notes: ['Portable2 (ดึก)', 'Portable1 (เช้า)'] }],
+          takes: [Object.assign(sh(9, 'Portable2 (ดึก)', '00:00', '08:00', 1700), { co: [{ n: 'วิชัย', s: 'Portable1 (ดึก)' }, { n: 'ธนา', s: 'Portable3 (ดึก)' }] })], feeGive: t.fee, feeTake: 1700 },
+        { name: 'มานี', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ประเภทเดียวกัน)', mutualFix: false, hasShiftThatDay: false, give: give,
+          takes: [sh(13, 'Portable3 (ดึก)', '00:00', '08:00', 1700)], feeGive: t.fee, feeTake: 1700 },
+        { name: 'มานี', swapType: 'oneway', swapTypeLabel: 'ยกเวร (ให้อีกฝ่ายรับแทน)', mutualFix: false, hasShiftThatDay: false, give: give, takes: [], feeGive: t.fee, feeTake: 0 },
+        { name: 'ปิติ', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ช่วงเวลาเดียวกัน)', mutualFix: true, fixesMine: false, hasShiftThatDay: true, pendingAsks: 2,
+          sameDayShifts: ['ในเวลาปกติ (08:00 - 16:00)'], give: give,
+          partnerFixes: [{ flag: 'overlap', flagText: 'เวลาทับซ้อน', date: give.date, notes: ['CT ER1 (บ่าย)', 'คลินิก OR (เย็น)'] }],
+          takes: [Object.assign(sh(11, 'CT ER1 (บ่าย)', '16:00', '24:00', 1100), { co: [] })], feeGive: t.fee, feeTake: 1100 },
+        { name: 'ชูใจ', swapType: 'bundle', swapTypeLabel: 'แลก 1 ต่อ 2 เวร', mutualFix: false, hasShiftThatDay: false, give: give, takes: [sh(15, 'คลินิกพิเศษ U/S (เช้า)', '08:00', '16:00', 800), Object.assign(sh(18, 'Premium (เช้า)', '08:00', '12:00', 1000), { co: [{ n: 'มานี', s: 'Premium (เช้า)' }] })], feeGive: t.fee, feeTake: 1800 },
         { name: 'วิชัย', swapType: 'oneway', swapTypeLabel: 'ยกเวร (ให้อีกฝ่ายรับแทน)', mutualFix: false, hasShiftThatDay: false, give: give, takes: [], feeGive: t.fee, feeTake: 0 },
-        { name: 'ธนา', swapType: 'oneway', swapTypeLabel: 'ยกเวร (ให้อีกฝ่ายรับแทน)', mutualFix: false, hasShiftThatDay: true, give: give, takes: [], feeGive: t.fee, feeTake: 0 }];
-      return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: c }); }, 700); });
+        { name: 'ธนา', swapType: 'oneway', swapTypeLabel: 'ยกเวร (ให้อีกฝ่ายรับแทน)', mutualFix: false, hasShiftThatDay: true, sameDayShifts: ['Portable1 (เช้า)'], give: give, takes: [], feeGive: t.fee, feeTake: 0 },
+        // ค่าเวรต่าง 400–800฿: ซ่อนไว้จนกว่าจะกดปุ่ม (feeWide)
+        { name: 'ธนา', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ช่วงเวลาเดียวกัน)', feeWide: true, feeDelta: -600, mutualFix: false, hasShiftThatDay: true, sameDayShifts: ['Portable1 (เช้า)'], give: give,
+          takes: [sh(14, 'Gen ER1 (บ่าย)', '16:00', '20:00', Math.max(0, (t.fee || 0) - 600))], feeGive: t.fee, feeTake: Math.max(0, (t.fee || 0) - 600) },
+        { name: 'สมหญิง', swapType: 'twoway', swapTypeLabel: 'แลกเวร (ประเภทเดียวกัน)', feeWide: true, feeDelta: 700, mutualFix: false, hasShiftThatDay: false, give: give,
+          takes: [sh(19, 'GEN IPD (On-call)', '16:00', '24:00', (t.fee || 0) + 700)], feeGive: t.fee, feeTake: (t.fee || 0) + 700 }];
+      return new Promise(function (r) { setTimeout(function () { r({ success: true, candidates: c, targetFlagged: !!t.isError }); }, 700); });
     }
     if (fn === 'logSwapRequest') {
       window.__sentReqs = window.__sentReqs || {}; var k = args[0].partner + '|' + args[0].giveShift.dateKey;
