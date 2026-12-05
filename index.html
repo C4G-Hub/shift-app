@@ -421,6 +421,7 @@
       .hero::after{border:none;border-radius:0;right:2px;top:2px;width:150px;height:94px;background:var(--spark-a) no-repeat right top/150px auto;pointer-events:none}
       .hero .hcount{background:var(--hero-chip);color:var(--brand-d)}
       .hero .hfee,.metric .big{color:var(--hero-fee)}
+      .info-banner{display:flex;gap:8px;align-items:flex-start;background:var(--blue-bg);color:var(--blue);border-radius:var(--r-sm);padding:9px 12px;font-size:13px;line-height:1.5;margin-bottom:12px}
       /* ปุ่มหลัก ฟองแชท ปุ่มส่ง: ลูกกวาดชมพู-ม่วง มันวาว */
       .btn-primary,.bub.me,.chat-send{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--cta)}
       .btn-primary{box-shadow:var(--cta-shadow)}
@@ -1732,14 +1733,14 @@
           .withSuccessHandler(function(res){if(req!==MINE_REQ)return;setBusy(false);
             if(res&&res.success){currentIsSelf=(res.isSelf!==false);OTHER_SHOWN=true;
               setMineHead(MINE,(currentIsSelf?'📅 เวรของฉัน':'🔍 เวรของ '+name)+(start||end?' · '+(start||'…')+' – '+(end||'…'):''));
-              renderResults(res.data,res.totalFee,res.warnings);saveRecent(name);
+              renderResults(res.data,res.totalFee,res.warnings,res.feeHidden);saveRecent(name);
               document.getElementById('mineTitle').scrollIntoView({behavior:'smooth',block:'start'});}
             else{toast(res&&res.message?res.message:'ไม่พบข้อมูล');}})
           .withFailureHandler(function(err){setBusy(false);toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .searchShiftsWeb(name,start,end,AUTH);
       }
 
-      function renderResults(data,totalFee,warnings){
+      function renderResults(data,totalFee,warnings,feeHidden){
         currentShiftData=data||[];
         var area=document.getElementById('resultArea');area.innerHTML='';area.style.display='block';
         var warnArea=document.getElementById('warnArea');warnArea.innerHTML='';
@@ -1749,9 +1750,15 @@
         if(!n){area.appendChild(emptyState('🔍','ไม่พบเวรในช่วงที่เลือก'));return;}
 
         var m=el('div','metric');
-        var left=el('div');left.appendChild(el('div','lab','รวมค่าเวร (บาท)'));left.appendChild(el('div','big',(totalFee||0).toLocaleString()));
-        var right=el('div','cnt');var b=el('b',null,String(n));right.appendChild(b);right.appendChild(document.createTextNode('เวร'));
-        m.appendChild(left);m.appendChild(right);area.appendChild(m);
+        if(feeHidden){   // เซิร์ฟเวอร์ไม่ส่งค่าเวรของคนอื่นมา (ผู้ดูแลระบบยังเห็น)
+          area.appendChild(el('div','info-banner','🔒 ค่าเวรของคนอื่นไม่แสดง เห็นเฉพาะวัน เวลา และประเภทเวร · การ์ดหาคนแลกเวรยังบอกค่าเวรของเวรที่จะแลก'));
+          var lh=el('div');lh.appendChild(el('div','lab','จำนวนเวรในช่วงนี้'));lh.appendChild(el('div','big',n+' เวร'));m.appendChild(lh);
+        }else{
+          var left=el('div');left.appendChild(el('div','lab','รวมค่าเวร (บาท)'));left.appendChild(el('div','big',(totalFee||0).toLocaleString()));
+          var right=el('div','cnt');var b=el('b',null,String(n));right.appendChild(b);right.appendChild(document.createTextNode('เวร'));
+          m.appendChild(left);m.appendChild(right);
+        }
+        area.appendChild(m);
 
         data.forEach(function(row,idx){
           var meta=shiftType(row);
@@ -1775,8 +1782,7 @@
           c.appendChild(body);
           var stub=el('div','stub');
           stub.appendChild(el('span','notch t'));stub.appendChild(el('span','notch b'));
-          stub.appendChild(el('div','stub-fee',Number(row.fee).toLocaleString()));
-          stub.appendChild(el('div','stub-unit','บาท'));
+          if(row.fee!=null){stub.appendChild(el('div','stub-fee',Number(row.fee).toLocaleString()));stub.appendChild(el('div','stub-unit','บาท'));}
           stub.appendChild(typePill(meta));
           c.appendChild(stub);
           area.appendChild(c);
