@@ -260,14 +260,6 @@
       .skel{background:linear-gradient(90deg,var(--line) 25%,var(--card-2) 37%,var(--line) 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite;border-radius:var(--r)}
       @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
       .skel-card{height:86px;margin-bottom:12px}
-      .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
-      .dash-m{background:var(--card-2);border-radius:var(--r-sm);padding:13px 14px}
-      .dash-m .l{font-size:12px;color:var(--muted)}
-      .dash-m .v{font-size:22px;font-weight:700;color:var(--ink);margin-top:2px}
-      .bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:6px}
-      .bars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
-      .bars .bk{width:100%;max-width:34px;background:linear-gradient(180deg,var(--grad-2),var(--grad-1));border-radius:7px 7px 0 0;min-height:4px}
-      .bars .bl{font-size:11px;color:var(--muted)}.bars .bv{font-size:10.5px;color:var(--faint)}
       /* misc */
       .empty{text-align:center;color:var(--muted);padding:30px 14px;font-size:14px}
       .empty .e{font-size:34px;display:inline-flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:var(--card-2);margin:0 auto 10px}
@@ -425,7 +417,6 @@
       /* ปุ่มหลัก ฟองแชท ปุ่มส่ง: ลูกกวาดชมพู-ม่วง มันวาว */
       .btn-primary,.bub.me,.chat-send{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--cta)}
       .btn-primary{box-shadow:var(--cta-shadow)}
-      .bars .bk{background:linear-gradient(180deg,#ff9ccb,#b98cf0)}
       .card,.cc,.thread{border-color:var(--line)}
       .empty .e{background:var(--lav-l)}
       .toast{background:#2b2040}
@@ -492,7 +483,6 @@
       .stub-tod{font-size:12.5px}
       .chip{font-size:12.5px}
       .tab{font-size:12.5px}
-      .bars .bl{font-size:12.5px}.bars .bv{font-size:12.5px;color:var(--muted)}
       .thread .ttime{font-size:12.5px;color:var(--muted)}
       .bub .bt{font-size:12px}
       .login-note{font-size:12.5px}
@@ -819,6 +809,64 @@
       .pair-h small{font-weight:500;color:var(--muted);font-size:12.5px}
       .pair-ok{display:flex;align-items:center;gap:8px;background:var(--green-bg);color:var(--green);font-weight:700;font-size:13.5px;border-radius:var(--r-sm);padding:9px 12px}
       .pair-none{font-size:13px;color:var(--muted);background:var(--card-2);border-radius:var(--r-sm);padding:9px 12px}
+      /* ===== แดชบอร์ด (ของฉัน / ผู้ดูแล): กราฟใช้สีเดียว (--brand) ป้ายชื่อบอกว่าเป็นอะไร · สถานะมีไอคอน+คำเสมอ ===== */
+      .set-link{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+      .set-link .si{width:30px;height:30px;border-radius:9px;background:var(--card-2);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+      .set-link .st{flex:1;min-width:0}
+      .set-link .st small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .set-link .chev{color:var(--muted);font-size:20px;line-height:1}
+      .db-seg{margin-bottom:12px}
+      .db-sec{margin:0 0 14px}
+      .db-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 10px}
+      .db-h h3{margin:0;font-size:15px;color:var(--ink)} .db-h small{font-size:12px;color:var(--muted);text-align:right}
+      .db-hero .lab{font-size:12.5px;color:var(--muted)}
+      .db-hero .big{font-size:40px;font-weight:800;letter-spacing:-.5px;color:var(--ink);line-height:1.1;margin:2px 0 4px}
+      .db-hero .big small{font-size:18px;font-weight:700;margin-left:2px}
+      .db-delta{font-size:12.5px;color:var(--muted)} .db-delta b{color:var(--ink)}
+      .db-meter{height:10px;border-radius:6px;background:var(--brand-l);overflow:hidden;margin:12px 0 6px}
+      .db-meter i{display:block;height:100%;background:var(--brand);border-radius:6px}
+      .db-meter-l{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+      .db-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .db-k{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;min-width:0}
+      .card .db-k{background:var(--card-2);border-color:transparent}
+      .db-k .l{font-size:12px;color:var(--muted)} .db-k .v{font-size:22px;font-weight:700;color:var(--ink);margin-top:1px}
+      .db-k .v small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px} .db-k .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+      .db-cols{display:flex;align-items:flex-end;gap:8px;height:132px;padding:18px 2px 0;border-bottom:1px solid var(--line)}
+      .db-cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;cursor:pointer}
+      .db-cols .b{width:100%;max-width:30px;border-radius:4px 4px 0 0;background:var(--brand-l)}
+      .db-cols .c.cur .b{background:var(--brand)}
+      .db-cols .v{position:absolute;top:-16px;font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap}
+      .db-xl{display:flex;gap:8px;padding:5px 2px 0} .db-xl span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+      .db-xl span.cur{color:var(--ink);font-weight:700}
+      .db-rank{display:grid;grid-template-columns:auto 1fr auto;gap:9px 10px;align-items:center}
+      .db-rank .t{font-size:13px;color:var(--ink);white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis} .db-rank .type-pill{font-size:12px}
+      .db-rank .tr{height:10px;background:var(--card-2);border-radius:5px;position:relative;cursor:pointer}
+      .db-rank .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:0 5px 5px 0}
+      .db-rank .tr i.lo{background:var(--brand-l);box-shadow:inset 0 0 0 1px var(--brand)}
+      .db-rank .n{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap} .db-rank .n b{color:var(--ink)}
+      .db-rank .avg{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--muted)}
+      .db-legend{font-size:11.5px;color:var(--muted);margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+      .db-legend i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--muted);vertical-align:middle;margin-right:4px}
+      .db-legend b{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--brand);vertical-align:-1px;margin-right:4px}
+      .db-legend b.lo{background:var(--brand-l);box-shadow:inset 0 0 0 1px var(--brand)}
+      .db-st{display:flex;gap:8px;overflow-x:auto;margin:0 -2px 12px;padding:0 2px}
+      .db-s{flex:1 0 auto;min-width:104px;border-radius:var(--r-sm);padding:9px 11px;font-size:12px;line-height:1.4;border:1px solid}
+      .db-s b{display:block;font-size:13.5px}
+      .db-s.good{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+      .db-s.warn{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+      .db-line{width:100%;height:auto;display:block}
+      .db-todo,.db-who{list-style:none;margin:0;padding:0}
+      .db-todo li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+      .db-todo li:first-child,.db-who li:first-child{border-top:0} .db-todo .ic2{flex:none;width:22px;text-align:center}
+      .db-todo small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5}
+      .db-who li{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+      .db-who .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--faint)}
+      .db-who .dot.on{background:var(--green)}
+      .db-who .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .db-who small{color:var(--muted);font-size:12px;white-space:nowrap} .db-who small.on{color:var(--green);font-weight:700}
+      .db-more{border:0;background:none;color:var(--brand-d);font:inherit;font-size:13px;font-weight:700;padding:10px 0 0;cursor:pointer}
+      .db-tip{position:fixed;z-index:400;background:var(--ink);color:var(--card);font-size:12px;padding:6px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+      .db-note{font-size:11.5px;color:var(--muted);margin:6px 2px 0;line-height:1.5}
       .co-hl{background:var(--violet-bg);color:var(--violet);border-radius:5px;padding:0 4px}
       .seg-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
     </style>
@@ -973,6 +1021,9 @@
           <button class="btn btn-ghost" style="margin-top:13px" onclick="openAvatar()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2h5L16 7"/><circle cx="12" cy="13" r="3.2"/></svg> เปลี่ยนรูปโปรไฟล์</button>
         </div>
         <div class="set-list">
+        <button type="button" class="set-sec set-link" data-admin hidden onclick="openAdmDash()">
+          <span class="si" aria-hidden="true">📈</span><span class="st">แดชบอร์ดผู้ดูแล<small>ใครออนไลน์ · การใช้งาน · คำขอแลกเวร · เวรต่อคน</small></span><span class="chev" aria-hidden="true">›</span>
+        </button>
         <details class="set-sec" id="admSec" data-admin hidden ontoggle="if(this.open)loadAdmin(false)">
           <summary><span class="si" aria-hidden="true">🛡️</span><span class="st">ผู้ดูแลระบบ</span><span class="chev" aria-hidden="true">▾</span></summary>
           <div class="set-body">
@@ -1002,13 +1053,9 @@
             <div id="admAnnList"></div>
           </div>
         </details>
-        <details class="set-sec" open>
-          <summary><span class="si" aria-hidden="true">💰</span><span class="st">รายได้</span><span class="chev" aria-hidden="true">▾</span></summary>
-          <div class="set-body">
-<div id="dashBody" style="margin-top:10px"></div>
-<button class="btn btn-ghost" style="margin-top:8px" onclick="loadDashboard(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 20v-5h-5"/></svg> รีเฟรช</button>
-          </div>
-        </details>
+        <button type="button" class="set-sec set-link" onclick="openMyDash()">
+          <span class="si" aria-hidden="true">📊</span><span class="st">แดชบอร์ดของฉัน<small id="myDashSum">ค่าเวร · ประเภทเวร · การแลกเวร</small></span><span class="chev" aria-hidden="true">›</span>
+        </button>
         <details class="set-sec">
           <summary><span class="si" aria-hidden="true">✉️</span><span class="st">ข้อความขอแลกเวร</span><span class="chev" aria-hidden="true">▾</span></summary>
           <div class="set-body">
@@ -1136,6 +1183,22 @@
         <p class="nf-note">ℹ️ เฉพาะผู้ดูแลระบบ · ทุกทางเลือกผ่านกฎแลกเวรเดิม (ค่าเวรต่างไม่เกิน 400฿ ไม่เกิดปัญหาใหม่ทั้งสองฝ่าย วันไม่สะดวก แพ็ค Premium) · ระบบเสนอเท่านั้น ตกลงกันแล้วต้องแก้ตารางจริง</p>
       </div>
     </div>
+    <div id="myDashSheet" class="sheet-full" style="display:none" role="dialog" aria-modal="true" aria-labelledby="myDashSheetT">
+      <div class="sf-head">
+        <button type="button" class="icon-btn" onclick="closeSheet('myDashSheet')" aria-label="ปิด"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="sf-title" id="myDashSheetT">แดชบอร์ดของฉัน</div>
+        <span style="width:44px;flex:none"></span>
+      </div>
+      <div class="sf-scroll"><div id="myDashBody"></div></div>
+    </div>
+    <div id="admDashSheet" class="sheet-full" style="display:none" role="dialog" aria-modal="true" aria-labelledby="admDashSheetT">
+      <div class="sf-head">
+        <button type="button" class="icon-btn" onclick="closeSheet('admDashSheet')" aria-label="ปิด"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="sf-title" id="admDashSheetT">แดชบอร์ดผู้ดูแล</div>
+        <span style="width:44px;flex:none"></span>
+      </div>
+      <div class="sf-scroll"><div id="admDashBody"></div></div>
+    </div>
     <div id="askModal" class="modal" style="display:none" onclick="if(event.target===this)askDone(false)">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="askTitle">
         <div class="modal-head"><span id="askTitle"></span><button type="button" class="modal-x" onclick="askDone(false)" aria-label="ปิด">✕</button></div>
@@ -1219,7 +1282,7 @@
     <script>
       var THAI_WEEKDAYS=['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
       var THAI_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-      var currentShiftData=[], inFlight=false, dashLoaded=false, currentIsSelf=true;
+      var currentShiftData=[], inFlight=false, currentIsSelf=true;
       var MINE='ahead', MINE_REQ=0, OTHER_SHOWN=false;   // หน้าแรก: ช่วงที่เลือกของ "เวรของฉัน" / กำลังแสดงผลค้นหาคนอื่นอยู่
       var AUTH=null;   // {v:2, name, t: กุญแจประจำเครื่อง, admin} — ไม่เก็บ PIN ในเครื่อง
 
@@ -1377,17 +1440,16 @@
       /* ===== รอบเงินเดือน: ปกติ 16(เดือนก่อน)–15(เดือนนี้); Portable4(เช้า/บ่าย) คิดตามเดือนปฏิทินก่อนหน้า ===== */
       function dkey(y,m,d){var mm=m+1;return y+'-'+(mm<10?'0'+mm:mm)+'-'+(d<10?'0'+d:d);}
       function isP4day(note){var s=note||'';return s.indexOf('Portable4')>-1&&(s.indexOf('เช้า')>-1||s.indexOf('บ่าย')>-1);}
-      function payMonthAgg(data,y,m){
+      /** เวรนี้อยู่ในรอบเงินเดือนของเดือน (y, m) ไหม */
+      function inPayMonth(s,y,m){
+        var k=s&&s.dateKey;if(!k)return false;
         var prev=new Date(y,m-1,1),py=prev.getFullYear(),pm=prev.getMonth();
-        var regLo=dkey(py,pm,16),regHi=dkey(y,m,15);
-        var lastPrev=new Date(py,pm+1,0).getDate();
-        var p4Lo=dkey(py,pm,1),p4Hi=dkey(py,pm,lastPrev);
+        if(isP4day(s.note))return k>=dkey(py,pm,1)&&k<=dkey(py,pm,new Date(py,pm+1,0).getDate());
+        return k>=dkey(py,pm,16)&&k<=dkey(y,m,15);
+      }
+      function payMonthAgg(data,y,m){
         var fee=0,count=0;
-        (data||[]).forEach(function(s){
-          if(!s.dateKey)return;var k=s.dateKey;
-          if(isP4day(s.note)){if(k>=p4Lo&&k<=p4Hi){fee+=Number(s.fee)||0;count++;}}
-          else{if(k>=regLo&&k<=regHi){fee+=Number(s.fee)||0;count++;}}
-        });
+        (data||[]).forEach(function(s){if(inPayMonth(s,y,m)){fee+=Number(s.fee)||0;count++;}});
         return {fee:fee,count:count};
       }
 
@@ -1456,7 +1518,7 @@
           .withFailureHandler(function(err){btn.disabled=false;btn.innerHTML=ic('login',18)+' เข้าสู่ระบบ';toast('ผิดพลาด: '+(err&&err.message?err.message:err));})
           .login(name,pin,deviceLabel());
       }
-      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;CAL_SEL=null;BOARD_V=null;BOARD_OPEN=[];BOARD_UNSEEN=0;MY_POSTS={};TAB_SCROLL={};HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;resetPhase5();clearAuth();AUTH=null;applyAdmin();dashLoaded=false;MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
+      function logout(){try{if(AUTH&&AUTH.t)google.script.run.withFailureHandler(function(){}).logout(AUTH);}catch(e){}Net.newEpoch();stopNotif();updateChatBadge(0);updateReqBadge(0);CAL_CACHE={};CAL_YM=null;CAL_SEL=null;BOARD_V=null;BOARD_OPEN=[];BOARD_UNSEEN=0;MY_POSTS={};TAB_SCROLL={};HOME_DATA=null;SWAP_SENT={};lastPendingIn=-1;lastUnread=0;notifInit=false;resetPhase5();clearAuth();AUTH=null;applyAdmin();MYAVATAR=null;try{localStorage.removeItem('tc_av');}catch(e){}clearPin();toast('ออกจากระบบแล้ว');showLogin();}
       function doChangePin(){
         if(!AUTH){toast('กรุณาเข้าสู่ระบบก่อน');return;}
         var oldp=(document.getElementById('cpOld').value||'').trim();
@@ -1615,13 +1677,13 @@
         var r=homeRange(),now=Date.now(),all=payMonthAgg(HOME_DATA.data,r.py,r.pm);
         var done=payMonthAgg(HOME_DATA.data.filter(function(s){return (s.endMs||s.startMs)<=now;}),r.py,r.pm);
         var lo=new Date(r.py,r.pm-1,16),hi=new Date(r.py,r.pm,15);
-        var c=el('div','card income');c.setAttribute('role','button');c.tabIndex=0;c.onclick=function(){showTab('me');};
+        var c=el('div','card income');c.setAttribute('role','button');c.tabIndex=0;c.onclick=function(){openMyDash();};
         var top=el('div','inc-top'),l=el('div');l.appendChild(el('div','inc-lab','รอบเงินเดือนนี้ · '+lo.getDate()+' '+THAI_MON[lo.getMonth()]+' – '+hi.getDate()+' '+THAI_MON[hi.getMonth()]));
         l.appendChild(el('div','inc-big',all.fee.toLocaleString()+'฿'));top.appendChild(l);
         var cnt=el('div','inc-cnt');cnt.appendChild(el('b',null,String(all.count)));cnt.appendChild(document.createTextNode('เวร'));top.appendChild(cnt);c.appendChild(top);
         var bar=el('div','inc-bar'),fill=el('i');fill.style.width=(all.fee?Math.round(done.fee/all.fee*100):0)+'%';bar.appendChild(fill);c.appendChild(bar);
-        var note=el('div','inc-note');note.appendChild(el('span',null,'ผ่านมาแล้ว '+done.fee.toLocaleString()+'฿ ('+done.count+' เวร)'));note.appendChild(el('span',null,'ย้อนหลัง ›'));c.appendChild(note);
-        box.appendChild(c);
+        var note=el('div','inc-note');note.appendChild(el('span',null,'ผ่านมาแล้ว '+done.fee.toLocaleString()+'฿ ('+done.count+' เวร)'));note.appendChild(el('span',null,'แดชบอร์ด ›'));c.appendChild(note);
+        box.appendChild(c);myDashSum();
       }
       /* ===== หน้าแรก: เวรของฉัน (ข้างหน้า 45 วัน / เดือนนี้ / เดือนหน้า / รอบเงินเดือน 16–15) ===== */
       function mineRange(r){
@@ -1701,48 +1763,6 @@
         return d;
       }
 
-      /* ===== แดชบอร์ดส่วนตัว (แท็บฉัน) ===== */
-      function loadDashboard(force){
-        if(!AUTH)return;
-        if(dashLoaded&&!force)return;
-        dashLoaded=true;
-        var body=document.getElementById('dashBody');if(!body)return;
-        body.innerHTML='<div class="skel skel-card" style="height:130px"></div>';
-        var today=new Date();
-        var start=new Date(today.getFullYear(),today.getMonth()-4,1);
-        var end=new Date(today.getFullYear(),today.getMonth(),16);
-        google.script.run
-          .withSuccessHandler(function(res){
-            if(!res||!res.success||!res.data){body.innerHTML='';body.appendChild(emptyState('📊','ยังไม่มีข้อมูลเวรของคุณ'));return;}
-            renderDashboard(res.data,today);
-          })
-          .withFailureHandler(function(){body.innerHTML='';body.appendChild(emptyState('⚠️','โหลดข้อมูลไม่สำเร็จ'));})
-          .searchShiftsWeb(AUTH.name,fmtSrv(start),fmtSrv(end),AUTH);
-      }
-      function metricMini(l,v){var d=el('div','dash-m');d.appendChild(el('div','l',l));d.appendChild(el('div','v',v));return d;}
-      function renderDashboard(data,today){
-        var body=document.getElementById('dashBody');body.innerHTML='';
-        var months=[];
-        for(var i=3;i>=0;i--){var d=new Date(today.getFullYear(),today.getMonth()-i,1);var a=payMonthAgg(data,d.getFullYear(),d.getMonth());months.push({m:d.getMonth(),fee:a.fee,count:a.count});}
-        var cur=months[months.length-1];
-        var g=el('div','dash-grid');
-        g.appendChild(metricMini('เวรรอบเดือนนี้',cur.count+' เวร'));
-        g.appendChild(metricMini('ค่าเวรรอบเดือนนี้',Number(cur.fee).toLocaleString()+'฿'));
-        body.appendChild(g);
-        body.appendChild(el('p','sub-note','รอบเงินเดือน: 16 เดือนก่อน – 15 เดือนนี้ · Portable4 (เช้า/บ่าย) คิดตามเดือนปฏิทินก่อนหน้า'));
-        var st=el('p','sec-title');st.innerHTML=ic('chart',18)+' ค่าเวรรอบเดือน (ย้อนหลัง 4 เดือน)';body.appendChild(st);
-        var max=1;for(var x=0;x<months.length;x++)if(months[x].fee>max)max=months[x].fee;
-        var bars=el('div','bars');
-        months.forEach(function(b){
-          var col=el('div','col');
-          col.appendChild(el('div','bv',b.fee?(Math.round(b.fee/1000)+'k'):''));
-          var bk=el('div','bk');bk.style.height=Math.max(4,Math.round(b.fee/max*92))+'px';col.appendChild(bk);
-          col.appendChild(el('div','bl',THAI_MON[b.m]));
-          bars.appendChild(col);
-        });
-        body.appendChild(bars);
-      }
-
       function boot(){
         initTheme();
         var pe=document.getElementById('pinEye');if(pe)pe.innerHTML=ic('eye',18);
@@ -1787,7 +1807,7 @@
           document.getElementById('sc-'+x).classList.toggle('on',x===t);
           document.getElementById('t-'+x).classList.toggle('active',x===t);
         });
-        if(t==='me'){setMe();loadDashboard(false);loadTplEditor();loadDevices();}
+        if(t==='me'){setMe();myDashSum();loadTplEditor();loadDevices();}
         if(t==='chat'){loadChatList();}
         if(t==='req'&&AUTH){loadMyRequests();}
         if(t==='cal'&&AUTH){calInit();}
@@ -2668,7 +2688,7 @@
       }
 
       /* ===== หน้าเต็มทั่วไป (แจ้งเตือน / ใครอยู่เวร / แผนอยู่เวรกับ…) — ปุ่มย้อนกลับของเครื่องปิดได้ ===== */
-      var SHEETS=['notifSheet','pairSheet'];
+      var SHEETS=['notifSheet','pairSheet','myDashSheet','admDashSheet'];
       function openSheet(id){
         var s=document.getElementById(id);s.style.display='flex';document.body.classList.add('sheet-open');
         try{history.pushState({sheet:id},'');}catch(e){}
@@ -2783,9 +2803,13 @@
         if(h.devices!=null)admKV(dl,'ล็อกอินอยู่',h.devices+' เครื่อง ('+h.people+' คน)');
         var un=h.unknownNames||[];
         admKV(dl,'ชื่อในตารางที่ไม่มี PIN',un.length?un.slice(0,12).map(function(u){return u.n+' ('+u.count+')';}).join(', ')+(un.length>12?' และอีก '+(un.length-12):''):'ไม่มี ✓',un.length?'adm-bad':'adm-good');
+        var fo=h.nameFolds||[],pc=h.pinClashes||[];
+        if(fo.length)admKV(dl,'ชื่อเล่นที่นับรวมกับอีกชื่อ',fo.slice(0,8).map(function(x){return x.raw+' → '+x.canon+' ('+x.count+')';}).join(', ')+(fo.length>8?' และอีก '+(fo.length-8):''),'adm-bad');
+        if(pc.length)admKV(dl,'แถว PIN ที่ชนกัน',pc.map(function(x){return x.rows.join(' / ')+' → '+x.canon;}).join(', '),'adm-bad');
         var nf=h.notify||{};
         admKV(dl,'ตัวตรวจแจ้งเตือน',nf.on?('เปิด'+(nf.last&&nf.last.at?' · ตรวจล่าสุด '+admAgo(nf.last.at):'')):'ปิด (FF_NOTIFY = off)',nf.on?null:'adm-bad');
         box.appendChild(dl);
+        if(fo.length||pc.length)box.appendChild(el('p','sub-note','ถ้าเป็นคนละคน: เพิ่มแถวในแท็บ PIN ให้คนที่มีชื่อเล่นในวงเล็บ โดยสะกดตามตารางเวร เช่น "สมชาย (บอย)" แล้วกด "อ่านตารางใหม่" ระบบจะแยกเป็นอีกคนเอง · ถ้าเป็นคนเดียวกัน ไม่ต้องทำอะไร'));
         (nf.months||[]).filter(function(m){return m.halt;}).forEach(function(m){
           var al=el('div','warn');al.style.margin='10px 0 0';al.style.lineHeight='1.5';
           al.appendChild(document.createTextNode('⏸ หยุดแจ้งเตือนเดือน '+admYm(m.ym)+' เพราะตารางเปลี่ยนมากผิดปกติ (เดิม '+m.halt.oldN+' → ตอนนี้ '+m.halt.newN+' เวร · เพิ่ม '+m.halt.added+' หาย '+m.halt.removed+') ถ้าตั้งใจแก้ตารางจริง กดยอมรับเป็นฐานใหม่ (ไม่แจ้งใคร)'));
@@ -2899,12 +2923,337 @@
         });
         if(r.asOf)box.appendChild(el('p','nf-note','อ่านตารางล่าสุด '+hhmm(r.asOf)+' น.'));
       }
+      /* ===== แดชบอร์ด: ชิ้นส่วนกราฟ — สีเดียว (--brand) ป้ายชื่อบอกว่าเป็นอะไร · แตะ/ชี้เพื่อดูตัวเลข ===== */
+      var DB_TIP=null,DB_TIP_ON=false;
+      function dbTipHide(){if(DB_TIP){DB_TIP.remove();DB_TIP=null;}}
+      function dbTipInit(){
+        if(DB_TIP_ON)return;DB_TIP_ON=true;
+        function show(e){
+          var t=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;
+          if(!t){dbTipHide();return;}
+          if(!DB_TIP){DB_TIP=el('div','db-tip');document.body.appendChild(DB_TIP);}
+          DB_TIP.textContent=t.getAttribute('data-tip');
+          var r=t.getBoundingClientRect(),w=DB_TIP.offsetWidth,top=r.top-DB_TIP.offsetHeight-8;
+          if(top<8)top=r.bottom+8;
+          DB_TIP.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';DB_TIP.style.top=top+'px';
+        }
+        document.addEventListener('pointerover',function(e){if(e.pointerType==='mouse')show(e);});
+        document.addEventListener('click',show);
+        document.addEventListener('scroll',dbTipHide,true);
+      }
+      function dbSec(title,sub){var s=el('div','card db-sec'),hd=el('div','db-h');hd.appendChild(el('h3',null,title));if(sub)hd.appendChild(el('small',null,sub));s.appendChild(hd);return s;}
+      function dbK(l,v,unit,sub){var d=el('div','db-k');d.appendChild(el('div','l',l));var vv=el('div','v',String(v));if(unit)vv.appendChild(el('small',null,unit));d.appendChild(vv);if(sub)d.appendChild(el('div','s',sub));return d;}
+      function dbN(b,rest){var d=el('div','n');d.appendChild(el('b',null,String(b)));if(rest)d.appendChild(document.createTextNode(rest));return d;}
+      function dbSeg(opts,cur,fn){
+        var s=el('div','seg db-seg');
+        opts.forEach(function(o){var on=o[0]===cur,b=el('button','seg-b'+(on?' active':''),o[1]);b.type='button';b.setAttribute('aria-pressed',on?'true':'false');b.onclick=function(){fn(o[0]);};s.appendChild(b);});
+        return s;
+      }
+      /** กราฟแท่งแนวตั้งชุดเดียว: แท่งปัจจุบันสีเข้ม ที่เหลือสีอ่อน · ตัวเลขบนแท่งปัจจุบันกับแท่งสูงสุด */
+      function dbCols(data,cur,fmt,tipf){
+        var w=el('div'),c=el('div','db-cols'),xl=el('div','db-xl'),max=0,mi=-1;
+        data.forEach(function(d,i){if(d.v>max){max=d.v;mi=i;}});
+        data.forEach(function(d,i){
+          var col=el('div','c'+(i===cur?' cur':''));col.setAttribute('data-tip',tipf?tipf(d):d.l+': '+fmt(d.v));
+          if((i===cur||i===mi)&&d.v)col.appendChild(el('div','v',fmt(d.v)));
+          var b=el('div','b');b.style.height=(max&&d.v?Math.max(2,Math.round(d.v/max*100)):1)+'%';col.appendChild(b);c.appendChild(col);
+          xl.appendChild(el('span',i===cur?'cur':null,d.l));
+        });
+        c.setAttribute('role','img');c.setAttribute('aria-label',data.map(function(d){return d.l+' '+fmt(d.v);}).join(', '));
+        w.appendChild(c);w.appendChild(xl);return w;
+      }
+      /** แท่งแนวนอนเรียงลำดับ: ป้ายซ้ายบอกว่าเป็นอะไร · lo = สีอ่อน · avg = เส้นประค่าเฉลี่ย */
+      function dbRank(rows,avg){
+        var g=el('div','db-rank'),max=0;rows.forEach(function(r){if(r.v>max)max=r.v;});
+        if(avg!=null&&avg>max)max=avg;
+        rows.forEach(function(r){
+          var lab=el('div','t');if(r.pill)lab.appendChild(r.pill);else{lab.textContent=r.l;lab.title=r.l;}g.appendChild(lab);
+          var tr=el('div','tr'),bar=el('i',r.lo?'lo':null);bar.style.width=(max&&r.v?Math.max(2,r.v/max*100):0)+'%';tr.appendChild(bar);
+          if(avg!=null&&max){var a=el('span','avg');a.style.left=(avg/max*100)+'%';tr.appendChild(a);}
+          tr.setAttribute('data-tip',r.tip||r.l);g.appendChild(tr);
+          g.appendChild(r.n);
+        });
+        return g;
+      }
+      function dbLegend(items){
+        var d=el('div','db-legend');
+        items.forEach(function(it){var s=el('span');if(it[0])s.appendChild(el(it[0]==='avg'?'i':'b',it[0]==='lo'?'lo':null));s.appendChild(document.createTextNode(it[1]));d.appendChild(s);});
+        return d;
+      }
+      /** กราฟเส้นจำนวนคนต่อวัน (ค่าเดียวต่อวัน) + จุดวันนี้ + แตะดูตัวเลขแต่ละวัน */
+      function dbLine(days){
+        var n=days.length;if(n<2)return el('p','sub-note','ยังไม่มีข้อมูล');
+        var W=320,H=136,L=26,R=10,T=14,B=22,vals=days.map(function(x){return x.n||0;}),base=Math.max(4,Math.max.apply(null,vals));
+        var STEPS=[1,2,5,10,20,50,100],st=100;for(var i=0;i<STEPS.length;i++)if(Math.ceil(base/STEPS[i])<=4){st=STEPS[i];break;}
+        var mx=Math.ceil(base/st)*st,cw=(W-L-R)/(n-1);
+        function X(i){return L+i*cw;} function Y(v){return H-B-v/mx*(H-B-T);}
+        function lab(k){var dt=keyDate(k);return dt.getDate()+' '+THAI_MON[dt.getMonth()];}
+        var g='';
+        for(var v=st;v<=mx;v+=st)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(Y(v)+3.5).toFixed(1)+'" text-anchor="end" font-size="10" style="fill:var(--muted)">'+v+'</text>';
+        g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" style="stroke:var(--line)"/>';
+        var pts=vals.map(function(v,i){return [X(i),Y(v)];}),lp=pts[n-1];
+        var path=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+        var hits=pts.map(function(p,i){return '<rect x="'+(p[0]-cw/2).toFixed(1)+'" y="0" width="'+cw.toFixed(1)+'" height="'+H+'" fill="transparent" data-tip="'+lab(days[i].d)+': '+vals[i]+' คน"/>';}).join('');
+        var w=el('div');
+        w.innerHTML='<svg class="db-line" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="คนที่เปิดแอปต่อวัน 14 วันล่าสุด วันนี้ '+vals[n-1]+' คน">'+g+
+          '<path d="'+path+' L'+lp[0].toFixed(1)+' '+Y(0)+' L'+L+' '+Y(0)+'Z" style="fill:var(--brand-l)"/>'+
+          '<path d="'+path+'" fill="none" style="stroke:var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
+          '<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="4.5" style="fill:var(--brand);stroke:var(--card)" stroke-width="2"/>'+
+          '<text x="'+(lp[0]-7).toFixed(1)+'" y="'+Math.max(10,lp[1]-8).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--ink)">'+vals[n-1]+' คน</text>'+
+          '<text x="'+L+'" y="'+(H-5)+'" font-size="10" style="fill:var(--muted)">'+lab(days[0].d)+'</text>'+
+          '<text x="'+(W-R)+'" y="'+(H-5)+'" font-size="10" text-anchor="end" style="fill:var(--muted)">วันนี้</text>'+hits+'</svg>';
+        return w;
+      }
+
+      /* ===== แดชบอร์ดของฉัน (แท็บ "ฉัน") — เวร/ค่าเวรคำนวณจากเวรของตัวเอง · การแลกเวรจาก myDashboard ===== */
+      var MYDASH=null,MYDASH_REQ=0,MYDASH_MODE='cycle';
+      function payNow(){var t=new Date(),y=t.getFullYear(),m=t.getMonth(),p=t.getDate()>=16?new Date(y,m+1,1):new Date(y,m,1);return {y:p.getFullYear(),m:p.getMonth()};}
+      function myDashSum(){
+        var e=document.getElementById('myDashSum');if(!e)return;
+        if(!HOME_DATA||!HOME_DATA.data){e.textContent='ค่าเวร · ประเภทเวร · การแลกเวร';return;}
+        var p=payNow(),a=payMonthAgg(HOME_DATA.data,p.y,p.m);e.textContent='รอบนี้ '+a.fee.toLocaleString()+'฿ · '+a.count+' เวร';
+      }
+      function openMyDash(){if(!AUTH)return;dbTipInit();openSheet('myDashSheet');loadMyDash(false);}
+      function loadMyDash(force){
+        var box=document.getElementById('myDashBody');if(!box||!AUTH)return;
+        if(!force&&MYDASH&&MYDASH.name===AUTH.name&&MYDASH.data&&Date.now()-MYDASH.at<120000){renderMyDash();return;}
+        var req=++MYDASH_REQ,p=payNow(),t=new Date();
+        var a=new Date(p.y,p.m-6,1),b=new Date(Math.max(new Date(p.y,p.m,15).getTime(),new Date(t.getFullYear(),t.getMonth()+1,0).getTime()));
+        MYDASH={name:AUTH.name,at:Date.now(),data:null,asOf:null,err:'',sw:null,swErr:''};
+        box.innerHTML='<div class="skel skel-card" style="height:150px"></div><div class="skel skel-card" style="height:120px"></div><div class="skel skel-card" style="height:170px"></div>';
+        google.script.run
+          .withSuccessHandler(function(res){
+            if(req!==MYDASH_REQ)return;
+            if(res&&res.success){MYDASH.data=res.data||[];MYDASH.asOf=res.dataAsOf||null;}
+            else if(res&&!res.authRequired&&/ไม่พบเวร/.test(res.message||''))MYDASH.data=[];
+            else MYDASH.err=(res&&res.message)||'โหลดเวรไม่สำเร็จ';
+            renderMyDash();
+          })
+          .withFailureHandler(function(e){if(req!==MYDASH_REQ)return;MYDASH.err='โหลดเวรไม่สำเร็จ'+(e&&e.message?': '+e.message:'');renderMyDash();})
+          .searchShiftsWeb(AUTH.name,fmtSrv(a),fmtSrv(b),AUTH);
+        google.script.run
+          .withSuccessHandler(function(res){if(req!==MYDASH_REQ)return;if(res&&res.success)MYDASH.sw=res;else MYDASH.swErr=(res&&res.message)||'โหลดไม่สำเร็จ';if(MYDASH.data)renderMyDash();})
+          .withFailureHandler(function(){if(req!==MYDASH_REQ)return;MYDASH.swErr='โหลดสถิติการแลกเวรไม่สำเร็จ';if(MYDASH.data)renderMyDash();})
+          .myDashboard(AUTH);
+      }
+      var SW_ORDER=[['ตกลง','ตกลง'],['เสนอ','รอ'],['ปฏิเสธ','ปฏิเสธ'],['หมดอายุ','หมดอายุ'],['ยกเลิก','ยกเลิก'],['ยกเลิกอัตโนมัติ','ยกเลิกอัตโนมัติ']];
+      function swBy(by){
+        by=by||{};var seen={},out=[];
+        SW_ORDER.concat(Object.keys(by).map(function(k){return [k,k];})).forEach(function(o){if(seen[o[0]]||!by[o[0]])return;seen[o[0]]=1;out.push(o[1]+' '+by[o[0]]);});
+        return out.join(' · ')||'—';
+      }
+      function renderMyDash(){
+        var box=document.getElementById('myDashBody');if(!box||!MYDASH)return;
+        if(!MYDASH.data){if(MYDASH.err){box.innerHTML='';box.appendChild(emptyState('⚠️',MYDASH.err));MYDASH.at=0;}return;}
+        box.innerHTML='';
+        var data=MYDASH.data,now=Date.now(),p=payNow(),t=new Date(),cyc=MYDASH_MODE==='cycle',word=cyc?'รอบ':'เดือน',cur,prev,lo,hi;
+        box.appendChild(dbSeg([['cycle','รอบเงินเดือนนี้'],['month','เดือนนี้']],MYDASH_MODE,function(m){MYDASH_MODE=m;renderMyDash();}));
+        if(cyc){
+          var q=new Date(p.y,p.m-1,1);
+          cur=function(s){return inPayMonth(s,p.y,p.m);};prev=function(s){return inPayMonth(s,q.getFullYear(),q.getMonth());};
+          lo=new Date(p.y,p.m-1,16);hi=new Date(p.y,p.m,15);
+        }else{
+          var ym=isoMonth(t),pym=isoMonth(new Date(t.getFullYear(),t.getMonth()-1,1));
+          cur=function(s){return String(s.dateKey||'').slice(0,7)===ym;};prev=function(s){return String(s.dateKey||'').slice(0,7)===pym;};
+          lo=new Date(t.getFullYear(),t.getMonth(),1);hi=new Date(t.getFullYear(),t.getMonth()+1,0);
+        }
+        var A=data.filter(cur),B=data.filter(prev);
+        function sum(l){return l.reduce(function(x,s){return x+(Number(s.fee)||0);},0);}
+        var fee=sum(A),pfee=sum(B),done=A.filter(function(s){return (s.endMs||s.startMs)<=now;}),dfee=sum(done);
+
+        // ค่าเวร + ตัวเลขสรุป
+        var hero=el('div','card db-sec db-hero');
+        hero.appendChild(el('div','lab','ค่าเวร'+word+'นี้ · '+fmtThaiShort(lo)+' – '+fmtThaiShort(hi)));
+        var big=el('div','big',fee.toLocaleString());big.appendChild(el('small',null,'฿'));hero.appendChild(big);
+        var dl=el('div','db-delta'),diff=fee-pfee;
+        if(!B.length)dl.textContent='ไม่มีเวรใน'+word+'ก่อนให้เทียบ';
+        else if(!diff){dl.appendChild(el('b',null,'เท่ากับ'));dl.appendChild(document.createTextNode(word+'ก่อน ('+pfee.toLocaleString()+'฿)'));}
+        else{dl.appendChild(document.createTextNode(diff>0?'▲ ':'▼ '));dl.appendChild(el('b',null,Math.abs(diff).toLocaleString()+'฿'));dl.appendChild(document.createTextNode(' จาก'+word+'ก่อน ('+pfee.toLocaleString()+'฿)'));}
+        hero.appendChild(dl);
+        var mt=el('div','db-meter'),fi=el('i'),mtip='ผ่านมาแล้ว '+dfee.toLocaleString()+'฿ จาก '+fee.toLocaleString()+'฿';
+        fi.style.width=(fee?Math.round(dfee/fee*100):0)+'%';mt.appendChild(fi);mt.setAttribute('data-tip',mtip);mt.setAttribute('role','img');mt.setAttribute('aria-label',mtip);hero.appendChild(mt);
+        var ml=el('div','db-meter-l');ml.appendChild(el('span',null,'ผ่านมาแล้ว '+dfee.toLocaleString()+'฿ · '+done.length+' เวร'));ml.appendChild(el('span',null,'รออีก '+(fee-dfee).toLocaleString()+'฿ · '+(A.length-done.length)+' เวร'));hero.appendChild(ml);
+        box.appendChild(hero);
+        var hrs=0,nights=0,oncall=0,wk={},wkDays=0;
+        A.forEach(function(s){
+          hrs+=Math.max(0,((s.endMs||s.startMs)-s.startMs)/36e5);
+          var k=shiftType(s).key;if(k==='night')nights++;else if(k==='oncall')oncall++;
+          var w=keyDate(s.dateKey).getDay();if(w===0||w===6)wk[s.dateKey]=1;
+        });
+        for(var d=new Date(lo);d<=hi;d.setDate(d.getDate()+1)){var w2=d.getDay();if(w2===0||w2===6)wkDays++;}
+        var weeks=(Math.round((hi-lo)/864e5)+1)/7,kp=el('div','db-kpi db-sec');
+        kp.appendChild(dbK('เวรทั้งหมด',A.length,'เวร',word+'ก่อน '+B.length+' เวร'));
+        kp.appendChild(dbK('ชั่วโมงเวร',Math.round(hrs),'ชม.','เฉลี่ย '+Math.round(hrs/weeks)+' ชม./สัปดาห์'));
+        kp.appendChild(dbK('เวรดึก',nights,'เวร',oncall?'On-call อีก '+oncall+' เวร':'ไม่มี On-call'));
+        kp.appendChild(dbK('เสาร์–อาทิตย์',Object.keys(wk).length,'วัน','จาก '+wkDays+' วันใน'+word+'นี้'));
+        box.appendChild(kp);
+
+        // ค่าเวรย้อนหลัง 6 รอบ (รอบนี้สีเข้ม)
+        var s1=dbSec('ค่าเวรย้อนหลัง','6 รอบเงินเดือน'),cols=[];
+        for(var i=5;i>=0;i--){var m=new Date(p.y,p.m-i,1),ag=payMonthAgg(data,m.getFullYear(),m.getMonth());cols.push({l:THAI_MON[m.getMonth()],v:ag.fee,c:ag.count});}
+        s1.appendChild(dbCols(cols,5,function(v){return v>=1000?(v/1000).toFixed(1)+'k':String(v);},function(c){return 'รอบ '+c.l+': '+c.v.toLocaleString()+'฿ · '+c.c+' เวร';}));
+        s1.appendChild(dbLegend([['hi','รอบนี้'],['lo','รอบก่อน ๆ'],['','แตะแท่งเพื่อดูยอด']]));
+        box.appendChild(s1);
+
+        // ประเภทเวร
+        var s2=dbSec('ประเภทเวร'+word+'นี้',A.length+' เวร'),by={};
+        A.forEach(function(s){var mt2=shiftType(s),o=by[mt2.key]||(by[mt2.key]={m:mt2,v:0,fee:0});o.v++;o.fee+=Number(s.fee)||0;});
+        var rows=Object.keys(by).map(function(k){var o=by[k];return {pill:el('span','type-pill tod-'+k,o.m.emoji+' '+o.m.label),l:o.m.label,v:o.v,n:dbN(o.v,' · '+o.fee.toLocaleString()+'฿'),tip:o.m.label+': '+o.v+' เวร · '+o.fee.toLocaleString()+'฿'};})
+          .sort(function(x,y){return y.v-x.v;});
+        if(rows.length)s2.appendChild(dbRank(rows));else s2.appendChild(el('p','sub-note','ยังไม่มีเวรใน'+word+'นี้'));
+        box.appendChild(s2);
+
+        // การแลกเวรของฉัน (เดือนนี้)
+        var s3=dbSec('การแลกเวรของฉัน','เดือนนี้');
+        if(MYDASH.sw){
+          var sw=MYDASH.sw,ss=sw.swaps||{},bd=sw.board||{},k3=el('div','db-kpi');
+          k3.appendChild(dbK('คำขอที่ฉันส่ง',(ss.sent||{}).total||0,'',swBy((ss.sent||{}).by)));
+          k3.appendChild(dbK('คำขอถึงฉัน',(ss.got||{}).total||0,'',swBy((ss.got||{}).by)));
+          k3.appendChild(dbK('ยกเวรบนกระดาน',bd.posted||0,'',bd.posted?(bd.postedTaken?'มีคนรับแล้ว '+bd.postedTaken:'ยังไม่มีคนรับ'):'—'));
+          k3.appendChild(dbK('รับเวรจากกระดาน',bd.claimed||0,'','—'));
+          s3.appendChild(k3);
+        }else if(MYDASH.swErr)s3.appendChild(el('p','sub-note',MYDASH.swErr));
+        else{var sk=el('div','skel skel-card');sk.style.height='120px';sk.style.margin='0';s3.appendChild(sk);}
+        box.appendChild(s3);
+        box.appendChild(el('p','db-note','คำนวณจากตารางเวรของคุณเอง · เห็นเฉพาะคุณ · รอบเงินเดือน 16–15 (Portable4 เช้า/บ่ายคิดตามเดือนก่อนหน้า)'+(MYDASH.asOf?' · อ่านตารางล่าสุด '+hhmm(MYDASH.asOf)+' น.':'')));
+        var rb=el('button','btn btn-ghost','⟳ โหลดใหม่');rb.type='button';rb.onclick=function(){loadMyDash(true);};box.appendChild(rb);
+      }
+
+      /* ===== แดชบอร์ดผู้ดูแล (เฉพาะ Admin — สิทธิ์ตรวจที่เซิร์ฟเวอร์) ===== */
+      var ADASH=null,ADASH_REQ=0,ADASH_YM='',ADASH_MET='count',ADASH_OPEN={};
+      var ADASH_METS=[['count','เวร'],['fee','ค่าเวร'],['nights','เวรดึก'],['weekend','ส.–อา.']];
+      function openAdmDash(){if(!isAdmin())return;dbTipInit();openSheet('admDashSheet');loadAdmDash(ADASH_YM||isoMonth(new Date()),false);}
+      function admDashSeg(){
+        var t=new Date(),o=[-1,0,1].map(function(k){var ym=isoMonth(new Date(t.getFullYear(),t.getMonth()+k,1));return [ym,admYm(ym)];});
+        return dbSeg(o,ADASH_YM,function(ym){if(ym!==ADASH_YM)loadAdmDash(ym,false);});
+      }
+      function loadAdmDash(ym,force){
+        var box=document.getElementById('admDashBody');if(!box||!isAdmin())return;ADASH_YM=ym;
+        if(!force&&ADASH&&ADASH.ym===ym&&Date.now()-ADASH.got<60000){renderAdmDash();return;}
+        var req=++ADASH_REQ;
+        box.innerHTML='';box.appendChild(admDashSeg());
+        box.insertAdjacentHTML('beforeend','<div class="skel skel-card" style="height:70px"></div><div class="skel skel-card" style="height:150px"></div><div class="skel skel-card" style="height:220px"></div>');
+        function fail(msg){if(req!==ADASH_REQ)return;box.innerHTML='';box.appendChild(admDashSeg());box.appendChild(emptyState('⚠️',msg));}
+        google.script.run.withSuccessHandler(function(res){
+          if(req!==ADASH_REQ)return;
+          if(!res||!res.success){fail((res&&res.message)||'โหลดไม่สำเร็จ');return;}
+          res.got=Date.now();ADASH=res;renderAdmDash();
+        }).withFailureHandler(function(e){fail(admFail(e));}).adminDashboard(AUTH,ym);
+      }
+      /** แท่งเรียงลำดับที่ย่อไว้ lim แถว + ปุ่มดูทั้งหมด */
+      function dbMoreRank(box,rows,lim,key,avg){
+        var wrap=el('div');box.appendChild(wrap);
+        function draw(){
+          wrap.innerHTML='';var all=!!ADASH_OPEN[key];
+          wrap.appendChild(dbRank(all?rows:rows.slice(0,lim),avg));
+          if(rows.length>lim){var b=el('button','db-more',all?'ย่อ ‹':'ดูทั้งหมด '+rows.length+' คน ›');b.type='button';b.onclick=function(){ADASH_OPEN[key]=!all;draw();};wrap.appendChild(b);}
+        }
+        draw();
+      }
+      function admPer(box){
+        var sh=(ADASH&&ADASH.shifts)||{},m=ADASH_MET,av=(sh.avg||{})[m]||0;
+        box.innerHTML='';
+        box.appendChild(dbSeg(ADASH_METS,m,function(x){ADASH_MET=x;admPer(box);}));
+        var per=(sh.per||[]).slice().sort(function(a,b){return (b[m]-a[m])||String(a.n).localeCompare(String(b.n),'th');});
+        if(!per.length){box.appendChild(el('p','sub-note','ยังไม่มีตารางเวรของเดือนนี้'));return;}
+        var unit={count:' เวร',fee:'',nights:' เวร',weekend:' วัน'}[m];
+        function fmt(v){return m==='fee'?Number(v).toLocaleString()+'฿':String(v);}
+        var rows=per.map(function(p){return {l:p.n,v:p[m],lo:p[m]<av,n:dbN(fmt(p[m])),
+          tip:p.n+': '+p.count+' เวร · '+Number(p.fee).toLocaleString()+'฿ · ดึก '+p.nights+' · เสาร์–อาทิตย์ '+p.weekend+' วัน'+(p.pin?'':' · ยังไม่มี PIN')};});
+        dbMoreRank(box,rows,10,'per',av);
+        box.appendChild(dbLegend([['avg','ค่าเฉลี่ยทีม '+fmt(av)+unit],['hi','ตั้งแต่ค่าเฉลี่ย'],['lo','ต่ำกว่าค่าเฉลี่ย']]));
+      }
+      function renderAdmDash(){
+        var d=ADASH,box=document.getElementById('admDashBody');if(!d||!box)return;
+        box.innerHTML='';box.appendChild(admDashSeg());
+        var st=d.status||{},u=d.usage||{},sw=d.swaps||{},sh=d.shifts||{},pr=d.problems||{total:0,list:[]};
+        var on=u.online||[],rc=u.recent||[],nv=u.never||[];
+
+        // สถานะ
+        var tiles=el('div','db-st');
+        function tile(ok,head,word,sub){var x=el('div','db-s '+(ok?'good':'warn'));x.appendChild(document.createTextNode((ok?'✓ ':'⚠ ')+head));x.appendChild(el('b',null,word));x.appendChild(document.createTextNode(sub||''));return x;}
+        tiles.appendChild(tile(!st.error,'ระบบ',st.error?'อ่านสถานะไม่ได้':'ปกติ','รุ่น '+String(d.build||'-').split('.').pop()));
+        var age=st.monthAgeMin,ago=age==null?'':age<1?'เมื่อสักครู่':admAgo(Date.now()-age*60000);
+        tiles.appendChild(age==null?tile(false,'ตารางเวร','ยังไม่ได้อ่าน','เดือนนี้'):st.partial?tile(false,'ตารางเวร','อ่านไม่ครบ',ago):tile(age<=30,'ตารางเวร',age<=30?'อัปเดตแล้ว':'ไม่ได้อัปเดต',ago));
+        var hl=st.halted||[];
+        tiles.appendChild(!st.notifyOn?tile(false,'แจ้งเตือน','ปิดอยู่','FF_NOTIFY = off'):hl.length?tile(false,'แจ้งเตือน','หยุด '+hl.length+' เดือน',hl.map(admYm).join(', ')+' รอยืนยัน'):tile(true,'แจ้งเตือน','ทำงาน','เทียบตารางทุก 10 นาที'));
+        box.appendChild(tiles);
+
+        // ตัวเลขสรุป
+        var kp=el('div','db-kpi db-sec');
+        kp.appendChild(dbK('ใช้แอปใน 7 วัน',u.active7||0,'/'+(u.people||0)+' คน',nv.length?'ยังไม่เคยเข้า '+nv.length+' คน':'ทุกคนเคยเข้าแล้ว'));
+        kp.appendChild(dbK('ออนไลน์ตอนนี้',on.length,'คน','ใน 30 นาที '+(on.length+rc.length)+' คน'));
+        kp.appendChild(dbK('คำขอแลกเวร',sw.total||0,'รายการ','เดือนก่อน '+(sw.prev||0)));
+        kp.appendChild(dbK('ปัญหาในตาราง',pr.total||0,'รายการ',admYm(d.ym)));
+        box.appendChild(kp);
+
+        // ใครออนไลน์
+        var s0=dbSec('ใครออนไลน์','ตอนนี้ · 30 นาทีล่าสุด');
+        if(on.length+rc.length){
+          var who=on.map(function(x){return [x.n,true,'ออนไลน์'];}).concat(rc.map(function(x){return [x.n,false,admAgo(x.at)];}));
+          var ul=el('ul','db-who'),wrap0=el('div');
+          (function draw(){
+            ul.innerHTML='';wrap0.innerHTML='';var all=!!ADASH_OPEN.who;
+            (all?who:who.slice(0,8)).forEach(function(w){var li=el('li');li.appendChild(el('span','dot'+(w[1]?' on':'')));li.appendChild(el('span','nm',w[0]));li.appendChild(el('small',w[1]?'on':null,w[2]));ul.appendChild(li);});
+            if(who.length>8){var b=el('button','db-more',all?'ย่อ ‹':'ดูทั้งหมด '+who.length+' คน ›');b.type='button';b.onclick=function(){ADASH_OPEN.who=!all;draw();};wrap0.appendChild(b);}
+          })();
+          s0.appendChild(ul);s0.appendChild(wrap0);
+        }else s0.appendChild(el('p','sub-note','ตอนนี้ไม่มีใครเปิดแอป'));
+        box.appendChild(s0);
+
+        // ใครใช้บ่อย (30 วัน)
+        var s1=dbSec('ใครใช้บ่อย','30 วัน · จำนวนครั้งที่เข้า'),per=(u.per||[]).filter(function(p){return p.visits>0;});
+        if(per.length)dbMoreRank(s1,per.map(function(p){return {l:p.n,v:p.visits,n:dbN(p.visits,' ครั้ง · '+p.days+' วัน'),tip:p.n+': เข้า '+p.visits+' ครั้งใน '+p.days+' วัน · ล่าสุด '+admAgo(p.last)};}),8,'use');
+        else s1.appendChild(el('p','sub-note','ยังไม่มีข้อมูล — เริ่มนับเมื่อมีคนเปิดแอปหลังอัปเดตระบบ'));
+        if(u.since&&Date.now()-u.since<29*864e5)s1.appendChild(el('p','db-note','เริ่มนับตั้งแต่ '+fmtWhen(u.since)+' น.'));
+        box.appendChild(s1);
+
+        // คนที่เปิดแอปต่อวัน
+        var s2=dbSec('คนที่เปิดแอปต่อวัน','14 วัน · จำนวนคน');s2.appendChild(dbLine(u.days||[]));box.appendChild(s2);
+
+        // คำขอแลกเวร (เดือนที่เลือก)
+        var tot=sw.total||0,by=sw.by||{},seen={},rows3=[];
+        var s3=dbSec('คำขอแลกเวร '+admYm(d.ym),tot+' รายการ');
+        SW_ORDER.concat(Object.keys(by).map(function(k){return [k,k];})).forEach(function(o){
+          if(seen[o[0]]||!by[o[0]])return;seen[o[0]]=1;
+          var v=by[o[0]],lab=o[0]==='เสนอ'?'รอคำตอบ':o[1],pc=Math.round(v/tot*100);
+          rows3.push({l:lab,v:v,n:dbN(v,' · '+pc+'%'),tip:lab+': '+v+' รายการ ('+pc+'%)'});
+        });
+        rows3.sort(function(a,b){return b.v-a.v;});
+        if(rows3.length)s3.appendChild(dbRank(rows3));else s3.appendChild(el('p','sub-note','ยังไม่มีคำขอในเดือนนี้'));
+        var bd=sw.board||{};
+        s3.appendChild(el('p','db-note',(sw.avgReplyH!=null?'ตอบคำขอเฉลี่ย '+sw.avgReplyH+' ชม. · ':'')+'กระดานยกเวร: ประกาศ '+(bd.posted||0)+' · มีคนรับ '+(bd.taken||0)));
+        box.appendChild(s3);
+
+        // จำนวนเวรต่อคน
+        var s4=dbSec('จำนวนเวรต่อคน',admYm(d.ym)+' · '+(sh.per||[]).length+' คน'),perBox=el('div');
+        s4.appendChild(perBox);admPer(perBox);box.appendChild(s4);
+
+        // ต้องดูแล
+        var s5=dbSec('ต้องดูแล'),todo=el('ul','db-todo'),n5=0;
+        function item(ic,title,lines){var li=el('li');li.appendChild(el('span','ic2',ic));var dv=el('div',null,title);(lines||[]).forEach(function(x){dv.appendChild(el('small',null,x));});li.appendChild(dv);todo.appendChild(li);n5++;}
+        function names(list,max){return list.slice(0,max).join(', ')+(list.length>max?' และอีก '+(list.length-max)+' คน':'');}
+        if(pr.total)item('⚠️','ปัญหาในตาราง '+pr.total+' รายการ ('+admYm(d.ym)+')',
+          pr.list.slice(0,6).map(function(x){return x.n+' · '+fmtThaiShort(keyDate(x.dateKey))+' · '+String(x.text||'').replace(/⚠️\s*/g,'');}).concat(pr.total>6?['และอีก '+(pr.total-6)+' รายการ']:[]));
+        if(nv.length)item('📵','ยังไม่เคยเข้าแอป '+nv.length+' คน',[names(nv,10)]);
+        var un=d.unknownNames||[];
+        if(un.length)item('🔑','ชื่อในตารางที่ยังไม่มี PIN '+un.length+' คน',[un.slice(0,8).map(function(x){return x.n+' ('+x.count+' เวร)';}).join(', ')+(un.length>8?' และอีก '+(un.length-8)+' คน':'')]);
+        var lk=d.locked||[];
+        if(lk.length)item('🔒','บัญชีถูกล็อก '+lk.length+' คน',[names(lk,10),'ใส่ PIN ผิดครบ 5 ครั้ง · ปลดล็อกได้ในส่วน "ผู้ดูแลระบบ"']);
+        var wn=sh.warnings||[];
+        if(wn.length)item('📄','คำเตือนตอนอ่านตาราง '+wn.length+' รายการ',wn.slice(0,3).map(String));
+        if(n5)s5.appendChild(todo);else s5.appendChild(el('div','pair-ok','✓ ไม่มีอะไรต้องดูแล'));
+        box.appendChild(s5);
+        box.appendChild(el('p','db-note','เห็นเฉพาะผู้ดูแลระบบ · นับการเข้าแอปเมื่อเปิดแอป (ห่างกันเกิน 30 นาทีนับเป็นครั้งใหม่ เก็บ 90 วัน) · ออนไลน์ = เปิดแอปอยู่ใน 3 นาทีล่าสุด · ข้อมูลเมื่อ '+hhmm(d.at)+' น.'));
+        var rb=el('button','btn btn-ghost','⟳ โหลดใหม่');rb.type='button';rb.onclick=function(){loadAdmDash(ADASH_YM,true);};box.appendChild(rb);
+      }
       /** ล้างสถานะของฟีเจอร์ใหม่ตอนออกจากระบบ */
       function resetPhase5(){
         NOTIF={unread:0,roster:0};NOTIF_ITEMS=null;NOTIF_REQ++;ADM_H=null;ADM_AT=0;ADM_NAME='';
         STAFF_NAMES=null;NAME_PICK=null;PAIR=null;PAIR_REQ++;PAIR_X='';PAIR_D=30;
+        MYDASH=null;MYDASH_REQ++;MYDASH_MODE='cycle';ADASH=null;ADASH_REQ++;ADASH_YM='';ADASH_MET='count';ADASH_OPEN={};dbTipHide();
         var b=document.getElementById('bellBadge');if(b)b.hidden=true;
-        ['admHealth','admAnnList','admWho','notifList','pairList'].forEach(function(id){var x=document.getElementById(id);if(x)x.innerHTML='';});
+        ['admHealth','admAnnList','admWho','notifList','pairList','myDashBody','admDashBody'].forEach(function(id){var x=document.getElementById(id);if(x)x.innerHTML='';});
         var an=document.getElementById('admName');if(an)an.value='';var ap=document.getElementById('admPin');if(ap)ap.value='';
         var as=document.getElementById('admSec');if(as)as.open=false;
         SHEETS.forEach(hideSheet);

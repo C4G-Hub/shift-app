@@ -14,7 +14,8 @@
     ['08:00', '16:00', 'Gen ER1 (เช้า)', 1200, 'CRT', [{ n: 'วิชัย', s: 'Gen ER2 (เช้า)' }]],
     ['16:00', '24:00', 'Gen IPD1 (On-call)', 600, 'CRT', [{ n: 'ชูใจ', s: 'Gen IPD2 (On-call)' }]]];
   var ME = 'ทดสอบ ธีม', all = [];
-  for (var d = -40, i = 0; d < 80; d += 3, i++) {
+  for (var d = -190, i = 0; d < 80; d += 3, i++) {
+    if (d < -40 && (d * 7 + 3) % 11 === 0) continue;
     var t = base.getTime() + d * DAY, dt = new Date(t), k = KINDS[i % KINDS.length], hm = k[0].split(':');
     all.push({ startMs: t + (+hm[0]) * 36e5 + (+hm[1]) * 6e4, endMs: t + (+hm[0]) * 36e5 + 8 * 36e5,
       date: dt.toLocaleDateString('th-TH'), dateKey: lk(dt),
@@ -83,7 +84,7 @@
   };
   function later(v, ms) { return new Promise(function (r) { setTimeout(function () { r(v); }, ms || 400); }); }
   window.__calls = [];
-  /* ---- เฟส 5 + ผู้ดูแลระบบ: กระดิ่ง · ใครอยู่เวร · หน้าผู้ดูแล · แผนอยู่เวรกับ… (ชื่อสมมติทั้งหมด) ---- */
+  /* ---- เฟส 5 + ผู้ดูแลระบบ: กระดิ่ง · หน้าผู้ดูแล · แผนอยู่เวรกับ… · แดชบอร์ด (ชื่อสมมติทั้งหมด) ---- */
   var ADMIN = /[?&]admin=1/.test(location.search);
   window.__mockAdmin = function (on) { ADMIN = !!on; AUTH.admin = ADMIN; applyAdmin(); };
   var STAFF = ['กมล', 'ขวัญ', 'จิรา', 'ชูใจ', 'ฐิติ', 'ธนา', 'ปิติ', 'มานี', 'วิชัย', 'ศิริ', 'สมจิตร', 'สมหญิง'];
@@ -107,26 +108,6 @@
     nfItems().forEach(function (i) { if (i.time <= NF_SEEN || i.kind === 'board') return; u++; if (i.kind === 'roster' || i.kind === 'published') r++; if (i.kind === 'announce' && !ann) ann = { id: i.id, text: i.sub.slice(0, 80) }; });
     var o = { unread: u, roster: r }; if (ann) o.ann = ann; return o;
   }
-  // ใครอยู่เวร: [group, note, start, end, category, people] — คุณอยู่ช่วงที่ครอบเวลาตอนนี้
-  function dutyList(key) {
-    var d0 = new Date(key + 'T00:00:00').getTime(), seed = +key.slice(8, 10), h = new Date().getHours();
-    var mine = key === lk(new Date()) ? (h < 8 ? 'n' : h < 16 ? 'd' : 'e') : '';
-    function pick(i) { return STAFF[(seed * 3 + i) % STAFF.length]; }
-    var T = [['Portable', 'Portable1 (เช้า)', '08:00', '16:00', 'CRT', [pick(0)]], ['Portable', 'Portable2 (เช้า)', '08:00', '16:00', 'CRT', [mine === 'd' ? ME : pick(1)]],
-      ['GEN ER', 'Gen ER1 (เช้า)', '08:00', '16:00', 'CRT', [pick(2)]], ['CT ER', 'CT ER1 (เช้า)', '08:00', '16:00', 'CRT', [pick(3)]],
-      ['Portable', 'Portable1 (บ่าย)', '16:00', '24:00', 'CRT', [pick(4)]], ['Portable', 'Portable2 (บ่าย)', '16:00', '24:00', 'CRT', [mine === 'e' ? ME : pick(5)]],
-      ['GEN ER', 'Gen ER1 (บ่าย)', '16:00', '24:00', 'CRT', [pick(6)]], ['CT ER', 'CT ER1 (บ่าย)', '16:00', '24:00', 'CRT', [pick(7)]],
-      ['Portable', 'Portable1 (ดึก)', '00:00', '08:00', 'CRT', [mine === 'n' ? ME : pick(8)]], ['GEN ER', 'Gen ER1 (ดึก)', '00:00', '08:00', 'CRT', [pick(9)]],
-      ['GEN IPD', 'Gen IPD1 (On-call)', '16:00', '08:00', 'CRT', [pick(10)]], ['CT IPD', 'CT IPD1 (On-call)', '16:00', '08:00', 'CRT', [pick(11)]],
-      ['Premium', 'Premium (เช้า)', '08:00', '12:00', 'Premium', [pick(1), pick(5)]], ['Premium', 'Premium (บ่าย)', '12:00', '16:00', 'Premium', [pick(2), pick(6)]],
-      ['G:EX-OPD', 'คลินิกพิเศษ EX-OPD3 (เช้ามาก)', '07:30', '12:00', 'General', [pick(3)]], ['', 'คลินิกพิเศษ U/S (เช้า)', '08:00', '16:00', 'General', [pick(7)]]];
-    var out = [];
-    T.forEach(function (t) {
-      var a = d0 + (+t[2].split(':')[0]) * 36e5 + (+t[2].split(':')[1]) * 6e4, b = d0 + (+t[3].split(':')[0]) * 36e5; if (b <= a) b += DAY;
-      t[5].forEach(function (n) { out.push({ n: n, me: n === ME, category: t[4], shiftCode: t[1], note: t[1], group: t[0], start: t[2], end: t[3], startMs: a, endMs: b }); });
-    });
-    return out.sort(function (x, y) { return x.startMs - y.startMs; });
-  }
   function pairPlan(X, days) {
     var mineAt = function (off) { return all.filter(function (r) { return r.dateKey === dk(off); })[0]; };
     var sh = function (off, note, st, en, fee, cat, co) { var dt = new Date(base.getTime() + off * DAY), a = dt.getTime() + (+st.split(':')[0]) * 36e5, b = dt.getTime() + (+en.split(':')[0]) * 36e5; if (b <= a) b += DAY;
@@ -144,6 +125,29 @@
     var n = days === 14 ? 2 : plans.length;
     plans = plans.slice(0, n);
     return { success: true, target: X, days: days, total: n, shown: n, reachable: plans.filter(function (p) { return p.already || p.options.length; }).length, plans: plans, asOf: Date.now() - 4 * 6e4 };
+  }
+  // แดชบอร์ดผู้ดูแล: ตัวเลขสมมติ (การเข้าใช้ · คำขอแลกเวร · เวรต่อคน · ต้องดูแล)
+  function admDash(ym) {
+    var m0 = lk(new Date()).slice(0, 7); ym = /^d{4}-d{2}$/.test(ym || '') ? ym : m0;
+    var sd = +ym.slice(5, 7), nx = lk(new Date(base.getFullYear(), base.getMonth() + 1, 1)).slice(0, 7);
+    var PPL = STAFF.concat(['สมชาย', ME, 'นภา', 'อรุณ', 'พิมพ์', 'เกศ']), NEVER = ['ขวัญ', 'ฐิติ', 'อรุณ', 'เกศ', 'นภา', 'พิมพ์', 'สมจิตร'];
+    var per = PPL.map(function (n, i) { var c = 7 + ((i * 7 + sd * 3) % 10); return { n: n, count: c, fee: c * 1050 + ((i * 37) % 9) * 100, nights: (i * 3 + sd) % 5, weekend: (i + sd) % 6, pin: true }; });
+    per.push({ n: 'นศ.ฝึกงาน', count: 6, fee: 4800, nights: 0, weekend: 2, pin: false });
+    per.sort(function (a, b) { return (b.count - a.count) || a.n.localeCompare(b.n, 'th'); });
+    function avg(f) { return Math.round(per.reduce(function (t, p) { return t + p[f]; }, 0) / per.length * 10) / 10; }
+    var used = PPL.filter(function (n) { return NEVER.indexOf(n) < 0; });
+    var uper = used.map(function (n, i) { return { n: n, visits: Math.max(1, 34 - i * 3), days: Math.max(1, 13 - i), last: now - (i * 5 + 1) * 36e5 }; });
+    var DAYS = [9, 11, 14, 10, 8, 13, 15, 14, 12, 16, 15, 11, 13, 12], days = DAYS.map(function (v, i) { return { d: lk(new Date(base.getTime() - (13 - i) * DAY)), n: v }; });
+    return { success: true, ym: ym, at: Date.now(), build: '2026-12-05.p13',
+      status: { indexMode: 'on', monthAgeMin: 7, partial: false, tickAt: now - 7 * 6e4, notifyOn: true, halted: [nx] },
+      usage: { people: per.length, active7: 13, online: [{ n: ME, at: Date.now() - 5e3 }, { n: 'มานี', at: Date.now() - 40e3 }, { n: 'ปิติ', at: Date.now() - 100e3 }],
+        recent: [{ n: 'วิชัย', at: Date.now() - 9 * 6e4 }, { n: 'ชูใจ', at: Date.now() - 22 * 6e4 }], days: days, since: now - 12 * DAY, per: uper, never: NEVER },
+      swaps: { total: 42, prev: 35, by: { 'ตกลง': 27, 'ปฏิเสธ': 6, 'หมดอายุ': 5, 'เสนอ': 3, 'ยกเลิกอัตโนมัติ': 1 }, avgReplyH: 9.2, board: { posted: 6, taken: 4 } },
+      shifts: { per: per, avg: { count: avg('count'), fee: Math.round(avg('fee')), nights: avg('nights'), weekend: avg('weekend') }, asOf: now - 7 * 6e4, warnings: [] },
+      problems: { total: 3, list: [{ n: 'มานี', dateKey: ym + '-14', note: 'Portable1 (ดึก)', start: '00:00', flags: ['n2d'], text: '⚠️ ดึกต่อเช้า' },
+        { n: 'ปิติ', dateKey: ym + '-19', note: 'CT ER1 (บ่าย)', start: '16:00', flags: ['overlap'], text: '⚠️ ซ้อนทับเวลา' },
+        { n: 'ชูใจ', dateKey: ym + '-22', note: 'Gen ER1 (ดึก)', start: '00:00', flags: ['n2d'], text: '⚠️ ดึกต่อเช้า' }] },
+      unknownNames: [{ n: 'นศ.ฝึกงาน', count: 6 }], locked: ['มานี'] };
   }
   function adminOnly() { return ADMIN ? null : { success: false, message: 'เฉพาะผู้ดูแลระบบ' }; }
   window.Net.call = function (fn, args) {
@@ -262,7 +266,8 @@
     if (fn === 'getStaffNames') return later({ success: true, names: STAFF.map(function (n) { return { name: n, avatar: '' }; }) }, 300);
     if (fn === 'getNotifications') { var it = nfItems().map(function (i) { i.unread = i.time > NF_SEEN; return i; }), c0 = nfCount(); return later({ success: true, items: it, unread: c0.unread, roster: c0.roster, seenAt: NF_SEEN }, 450); }
     if (fn === 'markNotificationsRead') { NF_SEEN = Date.now(); return later({ success: true }, 300); }
-    if (fn === 'getOnDuty') return later({ success: true, dateKey: args[1], list: dutyList(args[1]), asOf: Date.now() - 6 * 6e4, warnings: [] }, 450);
+    if (fn === 'myDashboard') return later({ success: true, ym: lk(new Date()).slice(0, 7), swaps: { sent: { total: 3, by: { 'เสนอ': 1, 'ปฏิเสธ': 1, 'ยกเลิกอัตโนมัติ': 1 } },
+      got: { total: 3, by: { 'เสนอ': 2, 'ตกลง': 1 } } }, board: { posted: 1, postedTaken: 1, claimed: 0 } }, 700);
     if (/^admin|^planPairWith$/.test(fn)) { var no = adminOnly(); if (no) return later(no, 300); }
     if (fn === 'planPairWith') return later(pairPlan(args[1], args[2]), 900);
     if (fn === 'adminHealth') {
@@ -271,6 +276,7 @@
         index: { mode: 'on', months: [{ ym: ym(0), asOf: now - 7 * 6e4, count: 1180, warn: [] }, { ym: ym(1), asOf: now - 7 * 6e4, count: 1012, warn: [] }, { ym: ym(2), asOf: now - 7 * 6e4, count: 0, warn: [] }, { ym: ym(3), missing: true }],
           tick: { at: now - 7 * 6e4, ms: 8400, months: [ym(0), ym(1)] } },
         unknownNames: [{ n: 'นศ.ฝึกงาน', count: 6 }],
+        nameFolds: [{ raw: 'ปิติ (โอ๊ต)', canon: 'ปิติ', count: 4 }], pinClashes: [],
         notify: { on: true, last: { at: now - 7 * 6e4 }, months: [{ ym: ym(0), asOf: now, count: 980, halt: null }, { ym: ym(1), asOf: now, count: 640, halt: { halt: true, at: now - 7 * 6e4, oldN: 640, newN: 212, added: 30, removed: 458 } }] },
         announcements: ANNS.slice().reverse() }, 500);
     }
@@ -281,6 +287,7 @@
     if (fn === 'adminBroadcast') { var na = { id: 'A' + Date.now(), time: Date.now(), text: String(args[1]).slice(0, 300) }; ANNS.push(na); return later({ success: true, id: na.id }, 500); }
     if (fn === 'adminDeleteBroadcast') { ANNS = ANNS.filter(function (a) { return a.id !== args[1]; }); return later({ success: true }, 400); }
     if (fn === 'adminAcceptNotifyBaseline') return later({ success: true, ym: args[1] }, 500);
+    if (fn === 'adminDashboard') return later(admDash(args[1]), 800);
     return Promise.resolve({ success: true, data: [], unchanged: true, mine: [], incoming: [] });
   };
   window.AUTH = { v: 2, name: ME, t: 'mock', admin: ADMIN };
