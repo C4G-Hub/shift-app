@@ -313,6 +313,7 @@
       .login-card .lbl{justify-content:flex-start;text-align:left}
       .login-note{font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.5}
       .me-name{font-size:17px;font-weight:700;color:var(--brand-d)}
+      .role-chip{display:inline-flex;align-items:center;gap:4px;margin:3px 0 2px;font-size:12px;font-weight:700;color:var(--violet);background:var(--violet-bg);border-radius:999px;padding:2px 9px}
       .me-row{display:flex;align-items:center;gap:12px}
       .me-av{width:48px;height:48px;border-radius:50%;flex:none;background:var(--card-2);
              color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
@@ -802,30 +803,6 @@
       .nf-row .nw{font-size:11.5px;color:var(--muted);flex:none;margin-top:2px}
       .nf-row.un .nt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-right:6px;vertical-align:2px}
       .nf-note{font-size:12.5px;color:var(--muted);line-height:1.5;margin:10px 4px 0}
-      .duty-h{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 8px}
-      .duty-h h3{margin:0;font-size:16px;color:var(--ink)}
-      .duty-h button{background:none;border:0;color:var(--brand);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
-      .duty-card{padding:12px 14px}
-      .duty-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
-      .duty-row:first-of-type{border-top:none}
-      .duty-row .type-pill{flex:none;min-width:86px;justify-content:center}
-      .duty-names{font-size:13.5px;color:var(--ink);line-height:1.55;min-width:0}
-      .duty-names .u{font-size:11.5px;color:var(--muted)}
-      .duty-me{background:var(--violet-bg);color:var(--violet);font-weight:700;border-radius:6px;padding:0 5px}
-      .duty-now{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
-      .duty-foot{font-size:12px;color:var(--muted);margin-top:6px}
-      .duty-date{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-      .duty-date .d{flex:1;text-align:center;font-weight:700;font-size:15.5px;color:var(--ink)}
-      .duty-date .d small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-      .duty-grp{margin-bottom:12px;padding:6px 14px}
-      .duty-grp h4{margin:8px 0 2px;font-size:14px;display:flex;align-items:center;gap:8px;color:var(--ink)}
-      .duty-p{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
-      .duty-p:first-of-type{border-top:none}
-      .duty-p .av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}
-      .duty-p .av svg,.duty-p .av img{width:100%;height:100%}
-      .duty-p .pn{flex:1;font-size:14px;font-weight:600;color:var(--ink);min-width:0}
-      .duty-p .ps{font-size:12.5px;color:var(--muted);text-align:right}
-      .duty-p.me{background:var(--violet-bg);margin:0 -14px;padding:7px 14px}
       .adm-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;color:var(--ink);margin:6px 0}
       .adm-kv dt{color:var(--muted)} .adm-kv dd{margin:0;overflow-wrap:anywhere}
       .adm-bad{color:var(--danger);font-weight:700} .adm-good{color:var(--green);font-weight:700}
@@ -894,7 +871,6 @@
         <div id="homeTip"></div>
         <div id="heroArea"></div>
         <div id="todoArea"></div>
-        <div id="dutyArea"></div>
         <div id="stripArea"></div>
         <div id="incomeArea"></div>
         <div class="mine-head">
@@ -992,18 +968,11 @@
         <div class="card me-card">
           <div class="me-row">
             <div class="me-av" id="meAv" onclick="openAvatar()"></div>
-            <div><div class="me-name" id="meName">-</div><div class="sub-note" style="margin:0" id="meHi">เข้าสู่ระบบด้วยรหัส PIN</div></div>
+            <div><div class="me-name" id="meName">-</div><span class="role-chip" data-admin hidden>🛡️ ผู้ดูแลระบบ</span><div class="sub-note" style="margin:0" id="meHi">เข้าสู่ระบบด้วยรหัส PIN</div></div>
           </div>
           <button class="btn btn-ghost" style="margin-top:13px" onclick="openAvatar()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2h5L16 7"/><circle cx="12" cy="13" r="3.2"/></svg> เปลี่ยนรูปโปรไฟล์</button>
         </div>
         <div class="set-list">
-        <details class="set-sec" open>
-          <summary><span class="si" aria-hidden="true">💰</span><span class="st">รายได้</span><span class="chev" aria-hidden="true">▾</span></summary>
-          <div class="set-body">
-<div id="dashBody" style="margin-top:10px"></div>
-<button class="btn btn-ghost" style="margin-top:8px" onclick="loadDashboard(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 20v-5h-5"/></svg> รีเฟรช</button>
-          </div>
-        </details>
         <details class="set-sec" id="admSec" data-admin hidden ontoggle="if(this.open)loadAdmin(false)">
           <summary><span class="si" aria-hidden="true">🛡️</span><span class="st">ผู้ดูแลระบบ</span><span class="chev" aria-hidden="true">▾</span></summary>
           <div class="set-body">
@@ -1031,6 +1000,13 @@
             <div class="adm-out" id="admAnnN" style="text-align:right">0/300</div>
             <button type="button" class="btn btn-primary" style="margin-top:6px" onclick="admBroadcast(this)">📣 ส่งประกาศ</button>
             <div id="admAnnList"></div>
+          </div>
+        </details>
+        <details class="set-sec" open>
+          <summary><span class="si" aria-hidden="true">💰</span><span class="st">รายได้</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <div class="set-body">
+<div id="dashBody" style="margin-top:10px"></div>
+<button class="btn btn-ghost" style="margin-top:8px" onclick="loadDashboard(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 20v-5h-5"/></svg> รีเฟรช</button>
           </div>
         </details>
         <details class="set-sec">
@@ -1142,27 +1118,6 @@
         <div class="row-head"><p class="sec-title" id="notifHead">🔔 การแจ้งเตือน</p><button type="button" class="link-btn" id="notifReadAll" onclick="notifReadAll(this)">อ่านทั้งหมดแล้ว</button></div>
         <div id="notifList"></div>
         <p class="nf-note">ℹ️ แตะรายการเพื่อไปที่เวรหรือคำขอนั้น · ตัวเลขบนกระดิ่งขึ้นเองขณะเปิดแอป (ยังไม่เด้งบนหน้าจอล็อก) · ระบบเทียบตารางทุก 10 นาที ถ้าอ่านตารางได้ไม่ครบจะไม่แจ้ง</p>
-      </div>
-    </div>
-    <div id="dutySheet" class="sheet-full" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dutyTitle">
-      <div class="sf-head">
-        <button type="button" class="icon-btn" onclick="closeSheet('dutySheet')" aria-label="ปิด"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div class="sf-title" id="dutyTitle">ใครอยู่เวร</div>
-        <span style="width:44px;flex:none"></span>
-      </div>
-      <div class="sf-scroll">
-        <div class="duty-date">
-          <button type="button" class="icon-btn" id="dutyPrev" onclick="dutyMove(-1)" aria-label="วันก่อน"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <div class="d" id="dutyDay" aria-live="polite">-</div>
-          <button type="button" class="icon-btn" id="dutyNext" onclick="dutyMove(1)" aria-label="วันถัดไป"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="seg" id="dutySeg" style="margin-bottom:12px">
-          <button type="button" class="seg-b" data-o="-1" onclick="dutyGo(-1)">เมื่อวาน</button>
-          <button type="button" class="seg-b" data-o="0" onclick="dutyGo(0)">วันนี้</button>
-          <button type="button" class="seg-b" data-o="1" onclick="dutyGo(1)">พรุ่งนี้</button>
-        </div>
-        <div id="dutyList"></div>
-        <p class="nf-note">ℹ️ ข้อมูลจากตารางเวรจริง อัปเดตทุก 10 นาที · แตะชื่อเพื่อแชท · ไม่แสดงค่าเวรของใคร</p>
       </div>
     </div>
     <div id="pairSheet" class="sheet-full" style="display:none" role="dialog" aria-modal="true" aria-labelledby="pairTitle">
@@ -1467,7 +1422,8 @@
       }
       /** ส่วนที่มีให้เฉพาะผู้ดูแลระบบ ([data-admin]) — สิทธิ์จริงตรวจที่เซิร์ฟเวอร์ทุกครั้ง */
       function isAdmin(){return !!(AUTH&&AUTH.admin);}
-      function applyAdmin(){var on=isAdmin();document.querySelectorAll('[data-admin]').forEach(function(e){e.hidden=!on;});}
+      function applyAdmin(){var on=isAdmin();document.querySelectorAll('[data-admin]').forEach(function(e){e.hidden=!on;});
+        if(on){try{if(!localStorage.getItem('tc_adm_hi')){localStorage.setItem('tc_adm_hi','1');toast('🛡️ บัญชีนี้เป็นผู้ดูแลระบบ · เครื่องมืออยู่ในแท็บ "ฉัน"');}}catch(e){}}}
       function showApp(){
         document.getElementById('login').style.display='none';
         document.getElementById('app').style.display='flex';
@@ -1477,7 +1433,7 @@
         setMe();applyAdmin();
         var inp=document.getElementById('empName');
         if(inp&&!inp.value&&AUTH&&AUTH.name)inp.value=AUTH.name;   // เริ่มต้นค้นหาชื่อตัวเอง
-        loadHero();loadDutyCard(false);
+        loadHero();
         startNotif();
         appScroll(0);
       }
@@ -1574,7 +1530,7 @@
           .withFailureHandler(function(){if(btn)btn.disabled=false;done();})   // อ่านไม่ได้ก็ยังโหลดจากข้อมูลที่มี
           .refreshIndex(AUTH,ym);
       }
-      function freshHome(btn){if(!AUTH)return;freshIndex(btn,null,function(){HOME_DATA=null;loadHero();loadDutyCard(true);});}
+      function freshHome(btn){if(!AUTH)return;freshIndex(btn,null,function(){HOME_DATA=null;loadHero();});}
       function freshCal(btn){if(!AUTH)return;var ym=CAL_YM?ymKey(CAL_YM.y,CAL_YM.m):null;freshIndex(btn,ym,function(){loadCal(true);});}
       function loadHero(){
         var area=document.getElementById('heroArea');if(!area||!AUTH)return;
@@ -2712,7 +2668,7 @@
       }
 
       /* ===== หน้าเต็มทั่วไป (แจ้งเตือน / ใครอยู่เวร / แผนอยู่เวรกับ…) — ปุ่มย้อนกลับของเครื่องปิดได้ ===== */
-      var SHEETS=['notifSheet','dutySheet','pairSheet'];
+      var SHEETS=['notifSheet','pairSheet'];
       function openSheet(id){
         var s=document.getElementById(id);s.style.display='flex';document.body.classList.add('sheet-open');
         try{history.pushState({sheet:id},'');}catch(e){}
@@ -2796,102 +2752,6 @@
         }).withFailureHandler(function(){btn.disabled=false;toast('ไม่สำเร็จ กรุณาลองใหม่');}).markNotificationsRead(AUTH);
       }
 
-      /* ===== วันนี้ใครอยู่เวร (ไม่มีค่าเวร) ===== */
-      var DUTY_CACHE={},DUTY_DAY=null,DUTY_REQ=0,DUTY_BACK=7,DUTY_AHEAD=60;
-      var DUTY_ORDER=['morning','afternoon','night','oncall','premium','clinic','other'];
-      function dutyFetch(key,force,cb){
-        var c=DUTY_CACHE[key];
-        if(c&&!force&&Date.now()-c.at<300000){cb(c.res);return;}
-        google.script.run.withSuccessHandler(function(res){if(res&&res.success)DUTY_CACHE[key]={res:res,at:Date.now()};cb(res);})
-          .withFailureHandler(function(e){cb({success:false,message:(e&&e.message)||'โหลดไม่สำเร็จ'});}).getOnDuty(AUTH,key);
-      }
-      /** จัดกลุ่มตามช่วงเวร → [{k, meta, items, now, range}] */
-      function dutyGroups(list,key){
-        var by={},now=Date.now(),isToday=key===isoKey(new Date());
-        (list||[]).forEach(function(s){var m=shiftType(s);(by[m.key]=by[m.key]||{k:m.key,meta:m,items:[],now:false,a:null,b:null}).items.push(s);});
-        return DUTY_ORDER.filter(function(k){return by[k];}).map(function(k){
-          var g=by[k];
-          g.items.forEach(function(s){
-            if(isToday&&s.startMs<=now&&now<s.endMs)g.now=true;
-            if(g.a==null||s.start<g.a)g.a=s.start;if(g.b==null||s.end>g.b)g.b=s.end;
-          });
-          g.range=g.a&&g.b?g.a+'–'+g.b:'';return g;
-        });
-      }
-      function dutyUnit(s){return coUnit(s.note)||s.note||'';}
-      function loadDutyCard(force){
-        var box=document.getElementById('dutyArea');if(!box||!AUTH)return;
-        var key=isoKey(new Date());
-        dutyFetch(key,force,function(res){
-          box.innerHTML='';if(!AUTH||!res||!res.success)return;   // การ์ดเสริม: โหลดไม่ได้ก็ไม่แสดง
-          var head=el('div','row-head');var t=el('p','sec-title','👥 วันนี้ใครอยู่เวร');head.appendChild(t);
-          var more=el('button','link-btn','ดูทั้งหมด ›');more.type='button';more.onclick=function(){openDuty(0);};head.appendChild(more);box.appendChild(head);
-          var card=el('div','card duty-card'),d=new Date();
-          card.appendChild(el('div','duty-foot',THAI_WEEKDAYS[d.getDay()]+'ที่ '+d.getDate()+' '+THAI_MON[d.getMonth()]+' · '+(res.list||[]).length+' เวร · ไม่แสดงค่าเวร'));
-          var groups=dutyGroups(res.list,key),rest=[];
-          if(!groups.length)card.appendChild(el('p','sub-note','ไม่พบเวรวันนี้ในตาราง'));
-          groups.forEach(function(g){
-            if(g.k==='premium'||g.k==='clinic'||g.k==='other'){rest.push(g);return;}
-            var r=el('div','duty-row');var p=typePill(g.meta);p.classList.add('tod-'+g.k);r.appendChild(p);
-            var nm=el('div','duty-names'),units={},order=[];
-            g.items.forEach(function(s){var u=dutyUnit(s);if(!units[u]){units[u]=[];order.push(u);}units[u].push(s);});
-            order.forEach(function(u,i){
-              if(i)nm.appendChild(document.createTextNode(' · '));nm.appendChild(el('span','u',u+' '));
-              units[u].forEach(function(s,j){if(j)nm.appendChild(document.createTextNode(', '));if(s.me)nm.appendChild(el('span','duty-me','คุณ'));else nm.appendChild(document.createTextNode(s.n));});
-            });
-            if(g.now)nm.appendChild(el('span','duty-now','ตอนนี้'));
-            r.appendChild(nm);card.appendChild(r);
-          });
-          if(rest.length){
-            var r2=el('div','duty-row'),mine=rest.some(function(g){return g.items.some(function(s){return s.me;});});
-            r2.appendChild(el('span','duty-foot','+ '+rest.map(function(g){return g.meta.label+' '+g.items.length+' คน';}).join(' · ')+(mine?' (รวมคุณ)':'')+' — แตะ "ดูทั้งหมด"'));
-            card.appendChild(r2);
-          }
-          box.appendChild(card);
-        });
-      }
-      function openDuty(off){if(!AUTH)return;openSheet('dutySheet');dutyGo(off||0);ensureStaff(function(){if(DUTY_DAY)renderDuty(DUTY_DAY,(DUTY_CACHE[DUTY_DAY]||{}).res);});}
-      function dutyGo(off){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);showDutyDay(isoKey(d));}
-      function dutyMove(step){if(!DUTY_DAY)return;var d=keyDate(DUTY_DAY);d.setDate(d.getDate()+step);showDutyDay(isoKey(d));}
-      function dutyOffset(key){var t=new Date();t.setHours(0,0,0,0);return Math.round((keyDate(key)-t)/86400000);}
-      function showDutyDay(key){
-        var off=dutyOffset(key);if(off<-DUTY_BACK||off>DUTY_AHEAD)return;
-        DUTY_DAY=key;var req=++DUTY_REQ,d=keyDate(key);
-        var day=document.getElementById('dutyDay');day.textContent=THAI_WEEKDAYS[d.getDay()]+'ที่ '+d.getDate()+' '+THAI_MON[d.getMonth()]+' '+(d.getFullYear()+543);
-        day.appendChild(el('small',null,off===0?'วันนี้':off===-1?'เมื่อวาน':off===1?'พรุ่งนี้':(off>0?'อีก '+off+' วัน':(-off)+' วันก่อน')));
-        document.getElementById('dutyPrev').disabled=off<=-DUTY_BACK;document.getElementById('dutyNext').disabled=off>=DUTY_AHEAD;
-        [].forEach.call(document.querySelectorAll('#dutySeg .seg-b'),function(b){var on=+b.getAttribute('data-o')===off;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});
-        var box=document.getElementById('dutyList');
-        if(!DUTY_CACHE[key])box.innerHTML='<div class="loading"><div class="spin"></div><p style="margin-top:10px">กำลังอ่านตาราง…</p></div>';
-        dutyFetch(key,false,function(res){if(req!==DUTY_REQ)return;renderDuty(key,res);});
-      }
-      function renderDuty(key,res){
-        var box=document.getElementById('dutyList');if(!box||key!==DUTY_DAY)return;box.innerHTML='';
-        if(!res)return;
-        if(res.authRequired){box.appendChild(lockBox('กรุณาเข้าสู่ระบบ'));return;}
-        if(!res.success){box.appendChild(emptyState('⚠️',res.message||'โหลดไม่สำเร็จ'));return;}
-        var groups=dutyGroups(res.list,key),av={};
-        (STAFF_NAMES||[]).forEach(function(o){av[o.name]=o.avatar;});
-        if(!groups.length){box.appendChild(emptyState('🗓️','ไม่พบเวรวันนี้ในตาราง'));return;}
-        groups.forEach(function(g){
-          var c=el('div','card duty-grp'),h=el('h4');var p=typePill(g.meta);p.classList.add('tod-'+g.k);h.appendChild(p);
-          h.appendChild(el('span','duty-foot',g.items.length+' คน'+(g.range&&g.k!=='clinic'?' · '+g.range:'')));
-          if(g.now)h.appendChild(el('span','duty-now','กำลังอยู่เวร'));
-          c.appendChild(h);
-          g.items.forEach(function(s){
-            var row=el('div','duty-p'+(s.me?' me':''));
-            if(!s.me){row.setAttribute('role','button');row.tabIndex=0;row.style.cursor='pointer';row.setAttribute('aria-label','แชทกับ '+s.n);
-              row.onclick=function(){startDM(s.n);};row.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();startDM(s.n);}};}
-            var a=el('div','av');a.innerHTML=avatarHTML(s.me?MYAVATAR:av[s.n]);row.appendChild(a);
-            row.appendChild(el('div','pn',s.me?'คุณ ('+s.n+')':s.n));
-            row.appendChild(el('div','ps',s.note+(g.k==='clinic'||g.k==='other'?' · '+s.start+'–'+s.end:'')));
-            c.appendChild(row);
-          });
-          box.appendChild(c);
-        });
-        if(res.asOf)box.appendChild(el('p','nf-note','อ่านตารางล่าสุด '+hhmm(res.asOf)+' น.'));
-      }
-
       /* ===== ผู้ดูแลระบบ (แท็บ "ฉัน") — สิทธิ์จริงตรวจที่เซิร์ฟเวอร์ทุกครั้ง ===== */
       var ADM_H=null,ADM_AT=0,ADM_NAME='';
       function admFail(e){return 'ผิดพลาด: '+((e&&e.message)||e||'');}
@@ -2945,7 +2805,7 @@
         if(!confirm('อ่านตารางทั้ง 3 ไฟล์ใหม่และล้างแคช?\nใช้เวลาสักครู่ · ไม่แก้ตารางเวร'))return;
         btn.disabled=true;toast('⟳ กำลังอ่านตารางใหม่…');
         google.script.run.withSuccessHandler(function(res){btn.disabled=false;
-          if(res&&res.success){toast('✅ อ่านตารางใหม่แล้ว ('+(res.months||[]).map(admYm).join(', ')+')');HOME_DATA=null;CAL_CACHE={};DUTY_CACHE={};loadAdmin(true);}
+          if(res&&res.success){toast('✅ อ่านตารางใหม่แล้ว ('+(res.months||[]).map(admYm).join(', ')+')');HOME_DATA=null;CAL_CACHE={};loadAdmin(true);}
           else toast((res&&res.message)||'ไม่สำเร็จ');
         }).withFailureHandler(function(e){btn.disabled=false;toast(admFail(e));}).adminRefresh(AUTH);
       }
@@ -3041,10 +2901,10 @@
       }
       /** ล้างสถานะของฟีเจอร์ใหม่ตอนออกจากระบบ */
       function resetPhase5(){
-        NOTIF={unread:0,roster:0};NOTIF_ITEMS=null;NOTIF_REQ++;DUTY_CACHE={};DUTY_DAY=null;DUTY_REQ++;ADM_H=null;ADM_AT=0;ADM_NAME='';
+        NOTIF={unread:0,roster:0};NOTIF_ITEMS=null;NOTIF_REQ++;ADM_H=null;ADM_AT=0;ADM_NAME='';
         STAFF_NAMES=null;NAME_PICK=null;PAIR=null;PAIR_REQ++;PAIR_X='';PAIR_D=30;
         var b=document.getElementById('bellBadge');if(b)b.hidden=true;
-        ['dutyArea','admHealth','admAnnList','admWho','notifList','dutyList','pairList'].forEach(function(id){var x=document.getElementById(id);if(x)x.innerHTML='';});
+        ['admHealth','admAnnList','admWho','notifList','pairList'].forEach(function(id){var x=document.getElementById(id);if(x)x.innerHTML='';});
         var an=document.getElementById('admName');if(an)an.value='';var ap=document.getElementById('admPin');if(ap)ap.value='';
         var as=document.getElementById('admSec');if(as)as.open=false;
         SHEETS.forEach(hideSheet);
