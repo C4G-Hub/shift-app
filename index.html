@@ -226,6 +226,17 @@
       .ch-mutual{background:var(--violet-bg);color:var(--violet)}
       .ch-free{background:var(--green-bg);color:var(--green)}
       .ch-travel{background:var(--blue-bg);color:var(--blue)}
+      .ch-warn{background:var(--amber-bg);color:var(--amber)}
+      .cand-notes{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+      .cand-notes div+div{margin-top:2px}
+      .cand-notes b{color:var(--ink);font-weight:600}
+      .take-co{margin:8px 2px 0}
+      .why-inp{min-height:76px;resize:vertical;line-height:1.5;margin-top:10px;font-size:14px}
+      .rq-why{margin-top:8px;font-size:13px;color:var(--ink-2,var(--ink));background:var(--card-2);border-radius:var(--r-sm);padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+      .cand-more{display:block;width:100%;text-align:left;margin:-4px 0 10px;padding:0 6px}
+      .cand-group{margin:-4px 0 10px 14px;padding-left:10px;border-left:2px solid var(--line)}
+      .wide-b{display:block;width:100%;margin:6px 0 4px;text-align:center}
+      .rq-exp{margin-top:8px;font-size:12.5px;color:var(--muted)}
       .flow{margin-top:10px;font-size:13.5px;line-height:1.55}
       .flow .give{color:var(--danger)}
       .flow .take{color:var(--green)}
@@ -1032,7 +1043,7 @@
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="askTitle">
         <div class="modal-head"><span id="askTitle"></span><button type="button" class="modal-x" onclick="askDone(false)" aria-label="ปิด">✕</button></div>
         <div id="askBody" class="ask-body"></div>
-        <div class="resp-row"><button type="button" class="resp resp-cancel" onclick="askDone(false)">ไม่ใช่ตอนนี้</button><button type="button" class="resp" id="askOk" onclick="askDone(true)">ยืนยัน</button></div>
+        <div class="resp-row"><button type="button" class="resp resp-cancel" id="askNo" onclick="askDone(false)">ไม่ใช่ตอนนี้</button><button type="button" class="resp" id="askOk" onclick="askDone(true)">ยืนยัน</button></div>
       </div>
     </div>
     <div class="upd-bar" id="updBar" role="status" aria-live="polite"><span>✨ มีเวอร์ชันใหม่</span><button type="button" onclick="applyUpdate()">อัปเดต</button></div>
@@ -1131,10 +1142,10 @@
       function typePill(meta){return el('span','type-pill',meta.emoji+' '+meta.label);}
       /* ผู้ร่วมเวร (เซิร์ฟเวอร์ส่ง co=[{n,s}] เฉพาะเวรของตัวเองที่ไม่ใช่คลินิกเดี่ยว) */
       function coUnit(s){return String(s||'').replace(/^คลินิกพิเศษ\s+/,'').replace(/\s*\(.*\)\s*$/,'').trim();}
-      function coLine(co,cls){
+      function coLine(co,cls,lead){
         if(!co)return null;
-        if(!co.length)return el('div',(cls||'co-line')+' none','👥 ไม่มีคนอื่นอยู่เวรช่วงนี้');
-        var d=el('div',cls||'co-line');d.appendChild(el('span','co-k','👥 อยู่เวรกับ '));
+        if(!co.length)return el('div',(cls||'co-line')+' none','👥 '+(lead||'')+'ไม่มีคนอื่นอยู่เวรช่วงนี้');
+        var d=el('div',cls||'co-line');d.appendChild(el('span','co-k','👥 '+(lead||'')+'อยู่เวรกับ '));
         co.slice(0,4).forEach(function(c,i){
           if(i)d.appendChild(document.createTextNode(', '));
           d.appendChild(el('b',null,c.n));var u=coUnit(c.s);if(u)d.appendChild(document.createTextNode(' ('+u+')'));
@@ -1781,11 +1792,11 @@
 
       function findSwap(idx){findSwapRow(currentShiftData[idx]);}
       /* ===== หาคนแลกเวร (เต็มจอ) ===== */
-      var SWAP_ROW=null,SWAP_CANDS=[],SWAP_FILTER='all',SWAP_REQ=0,SWAP_SENT={};   // SWAP_SENT: คำขอที่ส่งแล้วในรอบนี้ (เวร|คู่)
+      var SWAP_ROW=null,SWAP_CANDS=[],SWAP_FILTER='all',SWAP_REQ=0,SWAP_SENT={},SWAP_FLAGGED=false,SWAP_WIDE=false,SWAP_OPEN={};   // SWAP_SENT: คำขอที่ส่งแล้วในรอบนี้ (เวร|คู่) · SWAP_FLAGGED: เวรที่จะแลกติดปัญหา (จากเซิร์ฟเวอร์)
       function sentKey(row,partner){return (row.dateKey||'')+'|'+(row.category||'')+'|'+(row.shiftCode||'')+'|'+partner;}
       function findSwapRow(row){
         var name=(AUTH&&AUTH.name)||document.getElementById('empName').value.trim();
-        SWAP_ROW=row;SWAP_CANDS=[];SWAP_FILTER='all';var req=++SWAP_REQ;
+        SWAP_ROW=row;SWAP_CANDS=[];SWAP_FILTER='all';SWAP_WIDE=false;SWAP_OPEN={};var req=++SWAP_REQ;
         openSwapSheet();
         var meta=shiftType(row),pin=document.getElementById('swapPin');pin.innerHTML='';
         var pc=el('div','pin-card tod-'+meta.key),pl=el('div');
@@ -1802,7 +1813,7 @@
             if(req!==SWAP_REQ)return;list.innerHTML='';
             if(res&&res.authRequired){list.appendChild(lockBox(res.message||'กรุณาเข้าสู่ระบบเพื่อดูรายชื่อผู้แลกเวร'));return;}
             if(!res||!res.success){list.appendChild(emptyState('⚠️',(res&&res.message)||'ค้นหาไม่สำเร็จ'));return;}
-            SWAP_CANDS=res.candidates||[];
+            SWAP_CANDS=fillAvatars(res.candidates||[]);SWAP_FLAGGED=(res.targetFlagged!=null)?!!res.targetFlagged:!!row.isError;
             if(res.pack&&res.pack.shifts&&res.pack.shifts.length>1){
               var pn=el('div','pack-note');pn.innerHTML='💎 เวร Premium แลกเป็น<b>แพ็ค</b> รวม '+Number(res.pack.fee).toLocaleString()+'฿';
               pn.appendChild(packList(res.pack.shifts));
@@ -1819,17 +1830,34 @@
             renderSwapList();
           })
           .withFailureHandler(function(err){if(req!==SWAP_REQ)return;list.innerHTML='';list.appendChild(emptyState('⚠️',(err&&err.message)||'ค้นหาไม่สำเร็จ กรุณาลองใหม่'));})
-          .findSwapCandidates(row,name,AUTH);
+          .findSwapCandidates(row,name,AUTH,{grouped:true});   // คนละการ์ด + แบบค่าเวรต่างมาก (feeWide)
       }
       function isGive(c){return c.swapType==='oneway'||!(c.takes&&c.takes.length);}
       function swapFilter(f){SWAP_FILTER=f;renderSwapList();}
+      // เซิร์ฟเวอร์ส่งรูปเฉพาะรายการแรกของแต่ละคน → ใช้รูปเดียวกันทั้งกลุ่ม
+      function fillAvatars(list){var av={};list.forEach(function(c){if(c.avatar&&!av[c.name])av[c.name]=c.avatar;});list.forEach(function(c){if(!c.avatar&&av[c.name])c.avatar=av[c.name];});return list;}
+      function swapGroups(list){var g=[],by={};list.forEach(function(c){if(!by[c.name]){by[c.name]={name:c.name,items:[]};g.push(by[c.name]);}by[c.name].items.push(c);});return g;}
+      function nPeople(list){var s={},n=0;list.forEach(function(c){if(!s[c.name]){s[c.name]=1;n++;}});return n;}
       function renderSwapList(){
-        var nAll=SWAP_CANDS.length,nGive=SWAP_CANDS.filter(isGive).length,nSwap=nAll-nGive;
+        var vis=SWAP_CANDS.filter(function(c){return SWAP_WIDE||!c.feeWide;}),nWide=SWAP_CANDS.length-SWAP_CANDS.filter(function(c){return !c.feeWide;}).length;
+        var nAll=nPeople(vis),nGive=nPeople(vis.filter(isGive)),nSwap=nPeople(vis.filter(function(c){return !isGive(c);}));   // นับเป็นจำนวนคน
         var seg=document.getElementById('swapSeg');seg.style.display=(nGive&&nSwap)?'flex':'none';
-        var labels={all:'ทั้งหมด ('+nAll+')',swap:'แลกเวร ('+nSwap+')',give:'ยกเวร ('+nGive+')'};
+        if(!(nGive&&nSwap))SWAP_FILTER='all';
+        var labels={all:'ทั้งหมด ('+nAll+' คน)',swap:'แลกเวร ('+nSwap+')',give:'ยกเวร ('+nGive+')'};
         [].forEach.call(seg.querySelectorAll('.seg-b'),function(b){var f=b.getAttribute('data-f');b.textContent=labels[f];b.classList.toggle('active',f===SWAP_FILTER);b.setAttribute('aria-pressed',f===SWAP_FILTER?'true':'false');});
         var list=document.getElementById('swapList');list.innerHTML='';
-        SWAP_CANDS.filter(function(c){return SWAP_FILTER==='all'||(SWAP_FILTER==='give')===isGive(c);}).forEach(function(c){list.appendChild(candCard(c));});
+        var groups=swapGroups(vis.filter(function(c){return SWAP_FILTER==='all'||(SWAP_FILTER==='give')===isGive(c);}));
+        if(!groups.length)list.appendChild(emptyState('🤔','ไม่พบคนที่แลกได้โดยค่าเวรต่างกันไม่เกิน 400฿'));
+        groups.forEach(function(g){   // การ์ดคนละใบ (แบบที่ดีที่สุด) + กางดูแบบอื่นของคนเดียวกัน
+          list.appendChild(candCard(g.items[0]));
+          var rest=g.items.slice(1);if(!rest.length)return;
+          var open=!!SWAP_OPEN[g.name],mb=el('button','link-btn cand-more',open?'▴ ซ่อนแบบอื่นของ'+g.name:'▾ ดูอีก '+rest.length+' แบบของ'+g.name);
+          mb.type='button';mb.setAttribute('aria-expanded',open?'true':'false');
+          mb.onclick=function(){SWAP_OPEN[g.name]=!open;renderSwapList();};list.appendChild(mb);
+          if(open){var box=el('div','cand-group');rest.forEach(function(c){box.appendChild(candCard(c));});list.appendChild(box);}
+        });
+        if(nWide){var wb=el('button','mini-give wide-b',SWAP_WIDE?'ซ่อนแบบที่ค่าเวรต่างกันเกิน 400฿':'แสดงที่ค่าเวรต่างกันถึง 800฿ ('+nWide+' แบบ)');
+          wb.type='button';wb.onclick=function(){SWAP_WIDE=!SWAP_WIDE;renderSwapList();};list.appendChild(wb);}
       }
       function openSwapSheet(){
         var s=document.getElementById('swapSheet');s.style.display='flex';document.body.classList.add('sheet-open');
@@ -1848,14 +1876,28 @@
         var who=el('div','rq-who');who.appendChild(el('div','nm',c.name));who.appendChild(el('div','rq-time',c.swapTypeLabel||''));top.appendChild(who);
         if(sent)top.appendChild(el('span','pill ok','ส่งแล้ว'));
         d.appendChild(top);
-        var tags=el('div','tags');
-        if(c.mutualFix)tags.appendChild(el('span','chip ch-mutual','✨ ได้ทั้งคู่ — ช่วยแก้เวรติดปัญหาของอีกฝ่ายด้วย'));
-        if(c.hasShiftThatDay)tags.appendChild(el('span','chip ch-travel','มีเวรอื่นวันเดียวกัน'));
+        var tags=el('div','tags'),notes=el('div','cand-notes');
+        // ✨ = แลกนี้ทำให้ปัญหาของอีกฝ่ายหายไป (เซิร์ฟเวอร์บอกว่าปัญหาไหน) · "ทั้งคู่" เฉพาะเมื่อปัญหาของเราหายด้วย
+        if(c.mutualFix)tags.appendChild(el('span','chip ch-mutual',(SWAP_FLAGGED&&c.fixesMine!==false)?'✨ แก้ปัญหาได้ทั้งคู่':'✨ ช่วยแก้ปัญหาของ'+c.name+'ด้วย'));
+        if(SWAP_FLAGGED&&c.fixesMine===false)tags.appendChild(el('span','chip ch-warn','⚠️ เวรของคุณยังติดปัญหาอยู่หลังแลก'));
+        if(c.hasShiftThatDay)tags.appendChild(el('span','chip ch-travel','🚗 มาทำงานวันนั้นอยู่แล้ว'));
+        if(c.feeWide)tags.appendChild(el('span','chip ch-warn','💰 ค่าเวรต่างกัน '+Math.abs(Number(c.feeDelta)||0).toLocaleString()+'฿'));
+        (c.partnerFixes||[]).forEach(function(f){
+          var n=el('div');n.appendChild(document.createTextNode('✨ ปัญหาของ'+c.name+'ที่จะหายไป: '));n.appendChild(el('b',null,f.flagText));
+          n.appendChild(document.createTextNode(' — '+(f.notes||[]).join(' + ')+' · '+shortDate(f.date)));notes.appendChild(n);
+        });
+        if(c.pendingAsks>0)notes.appendChild(el('div',null,'📨 มีคำขออื่นรอ'+c.name+'ตอบอยู่ '+c.pendingAsks+' รายการ'));
+        if(c.hasShiftThatDay&&c.sameDayShifts&&c.sameDayShifts.length)
+          notes.appendChild(el('div',null,'🚗 วันที่ '+shortDate(c.give&&c.give.date)+' '+c.name+' มีเวร '+c.sameDayShifts.join(', ')+' อยู่แล้ว'));
         if(tags.children.length)d.appendChild(tags);
+        if(notes.children.length)d.appendChild(notes);
         var takeTxt=give?'':shiftsTxt(c.takes);
         var v={getTxt:takeTxt,getFee:give?0:Number(c.feeTake)||0,getNone:'ไม่ได้เวรคืน (ยกให้รับแทน — ไม่ได้ค่าเวรนี้)',
                giveTxt:shiftsTxt(c.gives&&c.gives.length?c.gives:[c.give]),giveFee:Number(c.feeGive)||0,giveNone:''};
         d.appendChild(reqRows(v));
+        if(!give)(c.takes||[]).forEach(function(t){   // ผู้ร่วมเวรของเวรที่จะได้รับ (หลังแลกแล้ว)
+          var cl=coLine(t.co,'co-line take-co',(c.takes.length>1?t.note+': ':'เวรที่จะได้ ')); if(cl)d.appendChild(cl);
+        });
         var net=(give?0:Number(c.feeTake)||0)-(Number(c.feeGive)||0),nt=el('div','rq-net');nt.appendChild(document.createTextNode('ค่าเวรสุทธิของคุณ '));
         nt.appendChild(el('b',null,net>0?'+'+baht(net):net<0?'−'+baht(-net):'เท่าเดิม'));d.appendChild(nt);
         var acts=el('div','acts');
@@ -1883,13 +1925,13 @@
       function openLink(url){try{var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){try{window.open(url,'_blank');}catch(e2){}}}
 
       function logSwap(c,btn){
-        var gv=(c.gives&&c.gives.length)?c.gives:[c.give],sk=function(t){return {dateKey:t.dateKey,category:t.category,shiftCode:t.shiftCode};};
+        var gv=(c.gives&&c.gives.length)?c.gives:[c.give],sk=function(t){return {dateKey:t.dateKey,category:t.category,shiftCode:t.shiftCode,startMs:t.startMs};};
         var req={requester:(AUTH&&AUTH.name)||document.getElementById('empName').value.trim(),partner:c.name,
           giveNote:gv.map(function(t){return t.note;}).join(' + '),giveDate:c.give.dateLabel,
           takeSummary:(c.takes&&c.takes.length)?c.takes.map(function(t){return t.note+' ('+t.dateLabel+')';}).join(' + '):'(ยกเวร ไม่มีเวรคืน)',
           feeGive:c.feeGive,feeTake:c.feeTake,swapType:c.swapType,
           giveShift:sk(gv[0]),giveShifts:gv.map(sk),
-          takeShifts:(c.takes||[]).map(function(t){return {dateKey:t.dateKey,category:t.category,shiftCode:t.shiftCode};})};
+          takeShifts:(c.takes||[]).map(sk)};
         if(btn){btn.disabled=true;btn.textContent='กำลังส่ง…';}
         google.script.run
           .withSuccessHandler(function(res){
@@ -1945,6 +1987,9 @@
         var d=new Date(ms);return d.getDate()+' '+THAI_MON[d.getMonth()]+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
       }
       function baht(n){return Number(n||0).toLocaleString()+'฿';}
+      /** ช่วงพักที่เซิร์ฟเวอร์เตือน: {gapMin, span} → "ต้องควบเวร 08:00–24:00" / "พักแค่ 4 ชม." */
+      function fmtWhen(ms){var d=new Date(ms),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);return d.getDate()+' '+THAI_MON[d.getMonth()]+' '+hm;}
+      function shortDate(s){return String(s||'').replace(/\s+\d{4}$/,'');}   // "6 ม.ค. 2570" → "6 ม.ค."
       /** ข้อมูลคำขอในมุมของผู้ดู: ฉันได้อะไร ให้อะไร */
       function reqView(r){
         var fg=Number(r.feeGive)||0,ft=Number(r.feeTake)||0,oneway=!r.takeSummary||/ฝากทางเดียว|ไม่มีเวรคืน/.test(r.takeSummary);   // คำขอเก่าบันทึก (ฝากทางเดียว)
@@ -1975,6 +2020,10 @@
         var pt=st==='เสนอ'?(r._in?'รอคุณตอบ':'รออีกฝ่ายตอบ'):st==='ตกลง'?'ตกลงแล้ว':st;
         top.appendChild(el('span','pill '+pc,pt));d.appendChild(top);
         d.appendChild(reqRows(v));
+        if(st==='เสนอ'&&r.expiresMs)d.appendChild(el('div','rq-exp',(r._in?'ตอบได้ถึง ':'อีกฝ่ายตอบได้ถึง ')+fmtWhen(r.expiresMs)));
+        else if(st==='ยกเลิกอัตโนมัติ')d.appendChild(el('div','rq-exp','ปิดให้อัตโนมัติ เพราะเวรนี้แลกหรือยกให้คนอื่นไปแล้ว'));
+        else if(st==='หมดอายุ')d.appendChild(el('div','rq-exp','ไม่มีการตอบภายในเวลา — ส่งคำขอใหม่ได้ถ้ายังต้องการแลก'));
+        if(st==='ปฏิเสธ'&&r.reason)d.appendChild(el('div','rq-why',(r._in?'เหตุผลที่คุณแจ้ง: ':'เหตุผลจาก'+v.other+': ')+r.reason));
         if(v.net||v.getFee||v.giveFee){var nt=el('div','rq-net');nt.appendChild(document.createTextNode('ค่าเวรสุทธิของคุณ '));
           nt.appendChild(el('b',null,v.net>0?'+'+baht(v.net):v.net<0?'−'+baht(-v.net):'เท่าเดิม'));d.appendChild(nt);}
         if(r._in&&st==='เสนอ'){
@@ -2000,25 +2049,28 @@
         return d;
       }
       function confirmRespond(r,status,btns){
-        var v=reqView(r),body=el('div'),title,okLabel,kind;
+        var v=reqView(r),body=el('div'),title,okLabel,kind,why=null;
         if(status==='ตกลง'){title='ตกลงแลกเวรกับ '+v.other+'?';okLabel='ตกลง';kind='resp-ok';
           body.appendChild(reqRows(v));body.appendChild(el('p','sub-note','ตกลงแล้วอย่าลืมแก้ตารางจริงกับผู้จัดตาราง ระบบจะตรวจให้ว่าแลกในตารางแล้วหรือยัง'));}
         else if(status==='ปฏิเสธ'){title='ปฏิเสธคำขอของ '+v.other+'?';okLabel='ปฏิเสธ';kind='resp-danger';
-          body.appendChild(reqRows(v));body.appendChild(el('p','sub-note','อีกฝ่ายจะเห็นว่าคำขอถูกปฏิเสธ คุยเพิ่มได้จากปุ่มแชท'));}
+          body.appendChild(reqRows(v));
+          why=el('textarea','inp why-inp');why.maxLength=200;why.placeholder='เหตุผล (ไม่บังคับ) เช่น วันนั้นติดธุระ';why.setAttribute('aria-label','เหตุผลที่ปฏิเสธ (ไม่บังคับ)');body.appendChild(why);
+          body.appendChild(el('p','sub-note','อีกฝ่ายจะเห็นว่าคำขอถูกปฏิเสธ และเห็นเหตุผลถ้าคุณพิมพ์ไว้ คุยเพิ่มได้จากปุ่มแชท'));}
         else{title='ยกเลิกคำขอที่ส่งถึง '+v.other+'?';okLabel='ยกเลิกคำขอ';kind='resp-danger';
           body.appendChild(reqRows(v));}
-        askConfirm(title,body,okLabel,kind).then(function(yes){if(yes)respondReq(r.id,status,btns);});
+        askConfirm(title,body,okLabel,kind).then(function(yes){if(yes)respondReq(r.id,status,btns,why?why.value.trim():'');});
       }
-      function respondReq(id,status,btns){
+      function respondReq(id,status,btns,reason){
         var old=(btns||[]).map(function(b){return b.innerHTML;});
         (btns||[]).forEach(function(b){b.disabled=true;});if(btns&&btns[0])btns[0].textContent='กำลังส่ง…';
         function restore(){(btns||[]).forEach(function(b,i){b.disabled=false;b.innerHTML=old[i];});}
         google.script.run
           .withSuccessHandler(function(res){
             if(res&&res.success){toast(status==='ตกลง'?'✅ ตกลงแล้ว':status==='ปฏิเสธ'?'ปฏิเสธคำขอแล้ว':'ยกเลิกคำขอแล้ว');loadMyRequests();}
+            else if(res&&(res.stale||res.expired)){restore();askInfo(res.expired?'คำขอนี้หมดอายุแล้ว':'ตกลงไม่ได้ ตารางเปลี่ยนไปแล้ว',res.message);loadMyRequests();}
             else{restore();toast((res&&res.message)||'ทำรายการไม่สำเร็จ');loadMyRequests();}})
           .withFailureHandler(function(e){restore();toast((e&&e.message)||'ส่งไม่สำเร็จ กรุณาลองใหม่');})
-          .updateSwapRequest(id,status,AUTH);
+          .updateSwapRequest(id,status,AUTH,reason||'');
       }
       /* ===== ตารางเวรรายเดือน (เริ่มวันอาทิตย์ ปี พ.ศ.) ===== */
       var CAL_YM=null,CAL_CACHE={},CAL_REQ=0,CAL_DAYS={},CAL_SEL=null,CAL_SEL_AUTO=true,CAL_OFF={};
@@ -2322,10 +2374,13 @@
         document.getElementById('askTitle').textContent=title;
         var b=document.getElementById('askBody');b.innerHTML='';if(typeof body==='string')b.textContent=body;else if(body)b.appendChild(body);
         var ok=document.getElementById('askOk');ok.textContent=okLabel||'ยืนยัน';ok.className='resp '+(kind||'resp-ok');
+        document.getElementById('askNo').style.display='';
         document.getElementById('askModal').style.display='flex';
         setTimeout(function(){try{ok.focus();}catch(e){}},50);
         return new Promise(function(res){askResolve=res;});
       }
+      /** กล่องแจ้งข้อมูล ปุ่มเดียว */
+      function askInfo(title,msg){var p=askConfirm(title,msg,'รับทราบ','resp-ok');document.getElementById('askNo').style.display='none';return p;}
       function askDone(v){document.getElementById('askModal').style.display='none';var r=askResolve;askResolve=null;if(r)r(!!v);}
       document.addEventListener('keydown',function(e){if(e.key==='Escape'&&askResolve)askDone(false);});
       /* ===== แชทในแอป ===== */

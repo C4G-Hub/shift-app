@@ -14,7 +14,7 @@
  *  - At /shift-app/ the worker leaves /shift-app/next/ (its own worker) and legacy.html (the rollback page) alone.
  *  - Emergency rollback: replace this file with one that unregisters itself (see backend/docs/RUNBOOK.md).
  * ===================================================================== */
-const VERSION = '2026.11.28-web1';
+const VERSION = '2026.12.05-web1';
 const SCOPE_PATH = new URL('./', self.location).pathname;                 // /shift-app/ or /shift-app/next/
 const PREFIX = 'tc:' + SCOPE_PATH + ':';                                    // e.g. tc:/shift-app/next/:
 const OLD_PREFIX = 'tc-' + SCOPE_PATH.replace(/[^a-z0-9]+/gi, '-');         // before next20: tc--shift-app-next-<version>
